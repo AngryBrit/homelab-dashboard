@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
 ### Added
 
 - qBittorrent can use an API key (qBittorrent 5.2 or later) instead of a username and password. Add it on the settings page or with `QBIT_API_KEY`.
@@ -71,7 +73,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...v1.1.1
