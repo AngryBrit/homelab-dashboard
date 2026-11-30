@@ -430,7 +430,7 @@ function render(s) {
     ? s.sections
       .map((sec) => `<section class="dash-section">
         ${sec.title ? `<h2 class="section-title">${esc(sec.title)}</h2>` : ''}
-        <div class="grid-cards">${sectionCards(sec.cards, s)}</div></section>`)
+        <div class="grid-cards ${s.cardsPerRow ? `per-row-${s.cardsPerRow}` : ''}">${sectionCards(sec.cards, s)}</div></section>`)
       .join('')
     : '<article class="card empty-state">There’s nothing to show. Show a section or set up a service in <a href="settings#g-layout">Settings</a>.</article>';
 

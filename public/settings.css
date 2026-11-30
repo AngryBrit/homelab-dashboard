@@ -77,6 +77,7 @@
 .set-advanced .set-fields { margin-top: 12px; }
 .set-foot { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 .set-foot .btn { flex: none; }
+.set-extra { margin-top: 14px; }
 
 .test-results { display: grid; gap: 6px; flex: 1; min-width: 220px; margin: 0; padding: 0; list-style: none; }
 .test-result { display: flex; gap: 8px; align-items: baseline; font-size: 14px; overflow-wrap: anywhere; padding-top: 8px; }

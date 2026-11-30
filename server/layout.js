@@ -16,6 +16,7 @@ export const CARDS = GROUPS.filter((g) => g.section !== 'dashboard').map((g) => 
   title: g.title,
   icon: g.icon,
   home: g.id === 'docker' ? 'apps' : HOME_BY_SECTION[g.section],
+  ...(g.extraOf && { extraOf: g.extraOf }),
 }));
 const CARD_IDS = new Set(CARDS.map((c) => c.id));
 
@@ -67,7 +68,19 @@ export function resolveLayout(sections) {
   const placed = new Set(out.flatMap((s) => s.cards));
   for (const card of CARDS) {
     if (placed.has(card.id)) continue;
+    // A second or third Sonarr or Radarr goes straight after the one before it.
+    if (card.extraOf) {
+      const family = [card.extraOf, ...CARDS.filter((c) => c.extraOf === card.extraOf).map((c) => c.id)];
+      const prev = family.slice(0, family.indexOf(card.id)).reverse().find((id) => placed.has(id));
+      const sec = prev && out.find((s) => s.cards.includes(prev));
+      if (sec) {
+        sec.cards.splice(sec.cards.indexOf(prev) + 1, 0, card.id);
+        placed.add(card.id);
+        continue;
+      }
+    }
     (out.find((s) => s.id === card.home) || out[out.length - 1]).cards.push(card.id);
+    placed.add(card.id);
   }
   return out;
 }

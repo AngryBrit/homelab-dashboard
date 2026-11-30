@@ -6,6 +6,16 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- You can add a second and third Sonarr and Radarr, for example one for anime or 4K. Each gets its own card. Use **Add another Sonarr** or **Add another Radarr** on the settings page, or the `SONARR_2_…`, `SONARR_3_…`, `RADARR_2_…` and `RADARR_3_…` variables.
+- A card name for Sonarr and Radarr (`SONARR_NAME`, `RADARR_NAME`), so you can tell them apart.
+- A *Cards per row* setting under **Settings → General**: 2, 3 or 4, or as many as fit (the default). You can also set it with `CARDS_PER_ROW`.
+
+### Changed
+
+- Cards now widen to fill their row. Before, a last row with fewer cards left a gap at the end.
+
 ## [1.3.2] - 2026-11-30
 
 ### Fixed

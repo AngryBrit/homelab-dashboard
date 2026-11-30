@@ -25,6 +25,7 @@ export const GROUPS = [
     fields: [
       { key: 'DASHBOARD_TITLE', label: 'Title', type: 'text', placeholder: 'HomeLab', help: 'The heading and browser tab title.' },
       { key: 'REFRESH_SECONDS', label: 'Check services every', type: 'number', unit: 'seconds', min: 10, max: 3600, placeholder: '30', help: 'Spotify, Steam and Maintainerr use their own intervals.' },
+      { key: 'CARDS_PER_ROW', label: 'Cards per row', type: 'select', options: [['auto', 'As many as fit'], ['2', '2'], ['3', '3'], ['4', '4']], help: 'Cards widen to fill the row, including a last row with fewer cards. Narrow screens show fewer per row.' },
       { key: 'DEMO', label: 'Demo mode', type: 'bool', help: 'Show sample data instead of your services.' },
     ],
   },
@@ -94,18 +95,28 @@ export const GROUPS = [
       link('JELLYFIN_LINK'),
     ],
   },
+  // Sonarr and Radarr can have up to three instances each, such as one for
+  // anime or 4K. The extra ones (sonarr-2, SONARR_2_URL, …) only appear on the
+  // settings page once you add them.
   ...[
-    ['sonarr', 'Sonarr', 'SONARR', 8989],
-    ['radarr', 'Radarr', 'RADARR', 7878],
+    ['sonarr', 'Sonarr', 'SONARR', 8989, 'Sonarr Anime'],
+    ['radarr', 'Radarr', 'RADARR', 7878, 'Radarr 4K'],
     ['prowlarr', 'Prowlarr', 'PROWLARR', 9696],
-  ].map(([id, title, prefix, port]) => ({
-    id, section: 'media', title, icon: id, test: true,
-    fields: [
-      url(`${prefix}_URL`, 'Address', '', { placeholder: `http://192.168.1.10:${port}`, required: true }),
-      secret(`${prefix}_API_KEY`, 'API key', 'Settings → General.', { required: true }),
-      link(`${prefix}_LINK`),
-    ],
-  })),
+  ].flatMap(([id, title, prefix, port, example]) =>
+    (example ? [1, 2, 3] : [1]).map((n) => {
+      const gid = n === 1 ? id : `${id}-${n}`;
+      const p = n === 1 ? prefix : `${prefix}_${n}`;
+      return {
+        id: gid, section: 'media', title: n === 1 ? title : `${title} ${n}`, icon: id, test: true,
+        ...(n > 1 && { extraOf: id }),
+        fields: [
+          url(`${p}_URL`, 'Address', '', { placeholder: `http://192.168.1.10:${port}`, required: true }),
+          secret(`${p}_API_KEY`, 'API key', 'Settings → General.', { required: true }),
+          ...(example ? [{ key: `${p}_NAME`, label: 'Card name', type: 'text', placeholder: n === 1 ? title : example, help: n === 1 ? '' : `Tells this ${title} apart from the others.` }] : []),
+          link(`${p}_LINK`),
+        ],
+      };
+    })),
   {
     id: 'seerr', section: 'media', title: 'Seerr', icon: 'jellyseerr', test: true,
     help: 'Also works with Overseerr and Jellyseerr.',

@@ -109,6 +109,8 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 **Calls** `/api/v3/series`, `/api/v3/wanted/missing`, `/api/v3/queue`, `/api/v3/health` and `/api/v3/calendar`.
 
+You can add up to three Sonarrs, such as one for anime, each with its own card. See [More than one Sonarr or Radarr](configuration.md#more-than-one-sonarr-or-radarr).
+
 ### Radarr
 
 **Shows** the number of movies, monitored movies that are available but missing, and queued downloads.
@@ -116,6 +118,8 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 **Needs attention when** the same as Sonarr.
 
 **Calls** `/api/v3/movie`, `/api/v3/queue` and `/api/v3/health`.
+
+As with Sonarr, you can add up to three Radarrs, such as one for 4K.
 
 ### Prowlarr
 

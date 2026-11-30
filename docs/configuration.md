@@ -40,6 +40,7 @@ Changes to environment variables take effect when the container restarts. Change
 | `DASHBOARD_TITLE` | `HomeLab` | The heading and browser tab title. |
 | `REFRESH_SECONDS` | `30` | How often each service is polled, in seconds. The minimum is 10. Spotify (2 minutes), Steam (1 minute) and Maintainerr (2 minutes) use their own fixed intervals. The page asks the server for new data every 15 seconds, whatever this is set to. |
 | `TZ` | container default (UTC) | The server's time zone. It affects date labels worked out on the server, such as Sonarr's *today* and *tomorrow*. The clock in the header uses the browser's time zone. |
+| `CARDS_PER_ROW` | blank (as many as fit) | `2`, `3` or `4` service cards per row. Cards widen to fill their row, including a last row with fewer cards, and narrow screens show fewer per row. The unRAID and UniFi cards and the running apps table still take a whole row. |
 | `DEMO` | `false` | Show sample data instead of polling anything. Running with `--demo` does the same. |
 | `DASHBOARD_USERNAME` | blank | Username for HTTP basic auth. |
 | `DASHBOARD_PASSWORD` | blank | Setting a password turns basic auth on for the whole dashboard, including the settings page. The username can be blank. `/api/health` is never protected. |
@@ -69,7 +70,7 @@ On the settings page, a service that's set up but in a hidden section shows *Sec
 |---|---|---|
 | `DASHBOARD_LAYOUT` | blank (the default layout) | The layout as JSON. It's much easier to use the settings page. Setting this locks the editor there. |
 
-The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `tautulli`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `sabnzbd`, `nzbget`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
+The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `tautulli`, `jellyfin`, `sonarr`, `sonarr-2`, `sonarr-3`, `radarr`, `radarr-2`, `radarr-3`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `sabnzbd`, `nzbget`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
 
 ```json
 [
@@ -85,7 +86,7 @@ If the JSON in `DASHBOARD_LAYOUT` isn't valid, the dashboard logs why and uses t
 
 Every card links to its service. The link defaults to the service's URL. Set `<PREFIX>_LINK` to send it somewhere else, for example `PLEX_LINK=https://app.plex.tv`.
 
-This works for `UNRAID`, `UNIFI`, `PLEX`, `TAUTULLI`, `JELLYFIN`, `SONARR`, `RADARR`, `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `SABNZBD`, `NZBGET`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
+This works for `UNRAID`, `UNIFI`, `PLEX`, `TAUTULLI`, `JELLYFIN`, `SONARR` (and `SONARR_2`, `SONARR_3`), `RADARR` (and `RADARR_2`, `RADARR_3`), `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `SABNZBD`, `NZBGET`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
 
 - `YOUR_SPOTIFY_LINK` has no default, because `YOUR_SPOTIFY_URL` points at the API rather than the web client. Without it the Spotify card isn't clickable.
 - `STEAM_LINK` defaults to your Steam profile.
@@ -133,7 +134,9 @@ HTTP checks link to the URL they check.
 | `TAUTULLI_URL`, `TAUTULLI_API_KEY` | both | Key from **Settings → Web Interface → API**. Tick *Enable API* first. |
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | both | Key from **Dashboard → API keys**. |
 | `SONARR_URL`, `SONARR_API_KEY` | both | Key from **Settings → General**. |
+| `SONARR_NAME` | no | The card's name (default `Sonarr`). |
 | `RADARR_URL`, `RADARR_API_KEY` | both | Key from **Settings → General**. |
+| `RADARR_NAME` | no | The card's name (default `Radarr`). |
 | `PROWLARR_URL`, `PROWLARR_API_KEY` | both | Key from **Settings → General**. |
 | `SEERR_URL`, `SEERR_API_KEY` | both | Seerr, Overseerr or Jellyseerr. Key from **Settings → General**. |
 | `SEERR_NAME` | no | The card's name (default `Seerr`). If it contains *Overseerr*, the Overseerr icon is used. |
@@ -147,6 +150,20 @@ HTTP checks link to the URL they check.
 | `SABNZBD_URL`, `SABNZBD_API_KEY` | both | The full API key from **Config → General → Security**, not the NZB key. |
 | `NZBGET_URL` | yes | The NZBGet web interface address, for example `http://192.168.1.10:6789`. |
 | `NZBGET_USERNAME`, `NZBGET_PASSWORD` | no | *ControlUsername* and *ControlPassword* from **Settings → Security** (NZBGet's own defaults are `nzbget` and `tegbzn6789`). A restricted user works too. Leave the username blank only if NZBGet has no password. |
+
+### More than one Sonarr or Radarr
+
+You can add a second and third Sonarr and Radarr, for example one for anime or one for 4K. Each gets its own card. On the settings page, use **Add another Sonarr** or **Add another Radarr**, and give it a card name such as *Sonarr Anime*. To remove one, use **Remove Sonarr 2** on its settings.
+
+With environment variables, put `_2` or `_3` after the service's name. For example:
+
+```env
+SONARR_2_URL=http://192.168.1.10:8990
+SONARR_2_API_KEY=your-key
+SONARR_2_NAME=Sonarr Anime
+```
+
+`_LINK` works the same way, such as `SONARR_2_LINK`. In `DASHBOARD_LAYOUT`, the extra cards are `sonarr-2`, `sonarr-3`, `radarr-2` and `radarr-3`. If your layout doesn't place one, it goes straight after the one before it.
 
 ## Personal
 

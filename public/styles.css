@@ -208,10 +208,20 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 /* ---------- Sections ---------- */
 .dash-section + .dash-section { margin-top: 30px; }
 .section-title { font-size: 19px; color: var(--accent); margin: 0 0 12px; overflow-wrap: anywhere; }
-.grid-cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
-@media (max-width: 400px) { .grid-cards { grid-template-columns: minmax(0, 1fr); } }
+.dash-section .grid-cards { --min-card: 232px; --per-row: 99; }
+.grid-cards.per-row-2 { --per-row: 2; }
+.grid-cards.per-row-3 { --per-row: 3; }
+.grid-cards.per-row-4 { --per-row: 4; }
+/* Cards per row (Settings → General). Each card takes 1/N of the row, but never
+   less than --min-card, so narrow screens wrap to fewer per row. Cards grow to
+   fill their row, so a last row with fewer cards still spans the full width. */
+.grid-cards { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.grid-cards > * {
+  min-width: 0;
+  flex: 1 1 max(var(--min-card), calc((100% - (var(--per-row) - 1) * var(--gap)) / var(--per-row) - 0.5px));
+}
 /* The UniFi chart, the apps table, and unRAID with UniFi beside it take a whole row. */
-.span-all { grid-column: 1 / -1; min-width: 0; }
+.grid-cards > .span-all { flex-basis: 100%; }
 
 /* ---------- System row: unRAID + UniFi ---------- */
 .system-row { display: grid; gap: var(--gap); grid-template-columns: minmax(280px, 330px) minmax(0, 1fr); }

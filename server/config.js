@@ -60,10 +60,20 @@ export function buildConfig(lookup = defaultLookup) {
     return { enabled, ...values, url, link: env(`${prefix}_LINK`) || url, ...extra };
   }
 
+  /** Instances 1–3 of Sonarr or Radarr: ids sonarr, sonarr-2, sonarr-3 and prefixes SONARR, SONARR_2, SONARR_3. */
+  function arrs(id, prefix, title) {
+    return [1, 2, 3].map((n) => {
+      const p = n === 1 ? prefix : `${prefix}_${n}`;
+      return svc(p, ['URL', 'API_KEY'], { id: n === 1 ? id : `${id}-${n}`, name: env(`${p}_NAME`, n === 1 ? title : `${title} ${n}`) });
+    });
+  }
+
   return {
     port: int('PORT', 3000),
     title: env('DASHBOARD_TITLE', 'HomeLab'),
     refreshSeconds: Math.max(10, int('REFRESH_SECONDS', 30)),
+    // 2, 3 or 4 service cards per row, or null for as many as fit.
+    cardsPerRow: [2, 3, 4].includes(int('CARDS_PER_ROW', 0)) ? int('CARDS_PER_ROW', 0) : null,
     demo: bool('DEMO') || process.argv.includes('--demo'),
     timezone: env('TZ'),
 
@@ -100,8 +110,9 @@ export function buildConfig(lookup = defaultLookup) {
     plex: svc('PLEX', ['URL', 'TOKEN']),
     tautulli: svc('TAUTULLI', ['URL', 'API_KEY']),
     jellyfin: svc('JELLYFIN', ['URL', 'API_KEY']),
-    sonarr: svc('SONARR', ['URL', 'API_KEY']),
-    radarr: svc('RADARR', ['URL', 'API_KEY']),
+    // A list each, because you can run up to three (such as one for anime or 4K).
+    sonarr: arrs('sonarr', 'SONARR', 'Sonarr'),
+    radarr: arrs('radarr', 'RADARR', 'Radarr'),
     prowlarr: svc('PROWLARR', ['URL', 'API_KEY']),
     seerr: svc('SEERR', ['URL', 'API_KEY'], { name: env('SEERR_NAME', 'Seerr') }),
     bazarr: svc('BAZARR', ['URL', 'API_KEY']),

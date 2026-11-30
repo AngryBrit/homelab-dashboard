@@ -157,6 +157,7 @@ function payload() {
       help: g.help || '',
       test: Boolean(g.test),
       always: Boolean(g.always),
+      extraOf: g.extraOf || null,
       fields: g.fields.map((f) => {
         const env = fromEnv(f.key);
         const saved = store.getValue(f.key);

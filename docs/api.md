@@ -23,6 +23,7 @@ Everything the page shows, in one response. It needs basic auth when `DASHBOARD_
   "revision": "abc1234",           // only in images built by CI
   "demo": false,
   "refreshSeconds": 30,
+  "cardsPerRow": null,             // CARDS_PER_ROW: 2, 3 or 4, or null for as many as fit
   "generatedAt": "2026-11-30T10:15:00.000Z",
   "updatedAt": "2026-11-30T10:14:52.000Z",  // newest result from any service, or null
   "summary": { "online": 12, "warning": 2, "offline": 1 },
@@ -53,7 +54,7 @@ Most cards share one shape. Every field except `id` and `name` is optional.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | The service, such as `sonarr`, or `check-0` for the first HTTP check. |
+| `id` | string | The service, such as `sonarr`, `sonarr-2` for a second Sonarr, or `check-0` for the first HTTP check. |
 | `name`, `subtitle` | string | Shown at the top of the card. |
 | `icon` | string | A [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) name, or a full image URL. |
 | `url` | string | Where the card links to. |

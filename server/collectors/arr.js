@@ -59,8 +59,8 @@ export async function collectSonarr(cfg) {
     : 'No issues';
   return finish(
     {
-      id: 'sonarr',
-      name: 'Sonarr',
+      id: cfg.id || 'sonarr',
+      name: cfg.name || 'Sonarr',
       subtitle: 'TV',
       icon: 'sonarr',
       url: cfg.link,
@@ -83,8 +83,8 @@ export async function collectRadarr(cfg) {
   const wanted = movies.filter((m) => m.monitored && !m.hasFile && m.isAvailable).length;
   return finish(
     {
-      id: 'radarr',
-      name: 'Radarr',
+      id: cfg.id || 'radarr',
+      name: cfg.name || 'Radarr',
       subtitle: 'Movies',
       icon: 'radarr',
       url: cfg.link,

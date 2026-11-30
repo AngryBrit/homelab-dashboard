@@ -17,6 +17,7 @@ const ui = {
   rows: {},            // KEY -> [[…], …] for row editors
   reveal: new Set(),   // secret fields shown as plain text
   open: new Set(),     // groups with "More options" open
+  added: new Set(),    // extra Sonarr/Radarr instances added but not saved yet
   saving: false,
 };
 
@@ -131,6 +132,11 @@ function groupState(g) {
   return section && !section.show ? 'hidden' : 'on';
 }
 
+/** A second or third Sonarr or Radarr only shows once it's added or has settings. */
+function groupShown(g) {
+  return !g.extraOf || ui.added.has(g.id) || g.fields.some((f) => f.locked || hasValue(f));
+}
+
 const STATE_TEXT = { on: 'On the dashboard', hidden: 'Section hidden', unset: 'Not set up' };
 const stateDot = (state) => `dot ${state === 'on' ? 'dot-online' : ''}`;
 
@@ -214,9 +220,18 @@ function moveCard(layout, id, toSection, index) {
 function stepCard(layout, id, dir) {
   const { si, ci } = findCard(layout, id);
   const cards = layout[si].cards;
-  const to = ci + dir;
-  if (to >= 0 && to < cards.length) [cards[ci], cards[to]] = [cards[to], cards[ci]];
-  else if (layout[si + dir]) moveCard(layout, id, layout[si + dir].id, dir < 0 ? undefined : 0);
+  let to = ci + dir;
+  while (to >= 0 && to < cards.length && !cardShown(cards[to])) to += dir; // step over hidden cards
+  if (to >= 0 && to < cards.length) {
+    cards.splice(ci, 1);
+    cards.splice(to, 0, id);
+  } else if (layout[si + dir]) moveCard(layout, id, layout[si + dir].id, dir < 0 ? undefined : 0);
+}
+
+/** Cards the layout editor lists: all but extra Sonarr/Radarr instances that haven't been added. */
+function cardShown(id) {
+  const g = ui.data.groups.find((x) => x.id === id);
+  return !g || groupShown(g);
 }
 
 function newSectionId(layout) {
@@ -228,7 +243,7 @@ function newSectionId(layout) {
 function layoutEditor(f) {
   const layout = layoutNow();
   const off = f.locked ? 'disabled' : '';
-  const flat = layout.flatMap((s) => s.cards);
+  const flat = layout.flatMap((s) => s.cards).filter(cardShown);
   const info = (id) => f.cards.find((c) => c.id === id) || { id, title: id, icon: '' };
   const isSetUp = (id) => {
     const g = ui.data.groups.find((x) => x.id === id);
@@ -263,7 +278,7 @@ function layoutEditor(f) {
             </div>
           </div>
           <ul class="lay-cards" data-drop="${esc(s.id)}">
-            ${s.cards.length ? s.cards.map((id) => cardRow(s, id)).join('') : '<li class="lay-empty">No cards yet. Drag one here, or choose this section in a card’s list.</li>'}
+            ${s.cards.some(cardShown) ? s.cards.filter(cardShown).map((id) => cardRow(s, id)).join('') : '<li class="lay-empty">No cards yet. Drag one here, or choose this section in a card’s list.</li>'}
           </ul>
         </div>`).join('')}
       <div class="lay-foot">
@@ -372,6 +387,15 @@ function testHtml(g) {
       <span>${r.name && g.id === 'checks' ? `<b>${esc(r.name)}:</b> ` : ''}${esc(r.message)}</span></li>`).join('')}</ul>`;
 }
 
+/** "Add another Sonarr" on the first instance, "Remove Sonarr 2" on the others. */
+function instanceHtml(g) {
+  const extras = ui.data.groups.filter((x) => x.extraOf === g.id);
+  const next = extras.find((x) => !groupShown(x));
+  if (next) return `<div class="set-extra"><button class="btn btn-small" type="button" data-add-instance="${next.id}">${ICONS.plus}Add another ${esc(g.title)}</button></div>`;
+  if (g.extraOf && !g.fields.some((f) => f.locked)) return `<div class="set-extra"><button class="btn-link" type="button" data-remove-instance="${g.id}">Remove ${esc(g.title)}</button></div>`;
+  return '';
+}
+
 function groupHtml(g) {
   const main = g.fields.filter((f) => !f.advanced);
   const more = g.fields.filter((f) => f.advanced);
@@ -391,6 +415,7 @@ function groupHtml(g) {
           <button class="btn" type="button" data-test="${g.id}" ${busy ? 'disabled' : ''}>Test connection</button>
           ${testHtml(g)}
         </div>` : ''}
+      ${instanceHtml(g)}
     </section>`;
 }
 
@@ -423,7 +448,7 @@ function storageNotice(storage) {
 
 function renderEditor(status) {
   const { sections, groups, storage } = ui.data;
-  const bySection = sections.map((s) => ({ ...s, groups: groups.filter((g) => g.section === s.id) })).filter((s) => s.groups.length);
+  const bySection = sections.map((s) => ({ ...s, groups: groups.filter((g) => g.section === s.id && groupShown(g)) })).filter((s) => s.groups.length);
 
   const nav = `<nav class="set-nav" aria-label="Settings sections">${bySection.map((s) => `
       <h3>${esc(s.title)}</h3>
@@ -539,6 +564,7 @@ async function save() {
     ui.errors = {};
     ui.rows = {};
     ui.tests = {};
+    ui.added.clear();
     renderEditor(lastStatus);
     toast('Saved. The dashboard is using your changes.');
   } catch (err) {
@@ -563,6 +589,7 @@ async function save() {
 
 function discard() {
   ui.edits = {};
+  ui.added.clear();
   ui.errors = {};
   ui.rows = {};
   renderEditor(lastStatus);
@@ -637,6 +664,35 @@ document.addEventListener('click', (e) => {
   const groupEl = t.closest('[data-group]');
 
   if (t.dataset.test) return test(t.dataset.test);
+
+  if (t.dataset.addInstance) {
+    const id = t.dataset.addInstance;
+    ui.added.add(id);
+    renderEditor(lastStatus);
+    const el = $(`#g-${id}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('input', el)?.focus({ preventScroll: true });
+    return;
+  }
+  if (t.dataset.removeInstance) {
+    // Clear every setting it has. It goes when you save; Discard brings it back.
+    const g = ui.data.groups.find((x) => x.id === t.dataset.removeInstance);
+    const saved = g.fields.some((f) => f.isSet || f.value);
+    for (const f of g.fields) {
+      if (f.type === 'secret') {
+        if (f.isSet) ui.edits[f.key] = null;
+        else delete ui.edits[f.key];
+      } else if (f.value) ui.edits[f.key] = '';
+      else delete ui.edits[f.key];
+      delete ui.errors[f.key];
+    }
+    ui.added.delete(g.id);
+    delete ui.tests[g.id];
+    renderEditor(lastStatus);
+    $(`[data-add-instance="${g.id}"]`)?.focus({ preventScroll: true });
+    toast(saved ? `${g.title} will be removed when you save.` : `${g.title} removed.`);
+    return;
+  }
 
   // Layout editor. After a redraw, focus goes back to the same control, or the
   // card's list when that button is now disabled (top or bottom of the layout).
@@ -765,8 +821,16 @@ document.addEventListener('drop', (e) => {
   if (!spot) return;
   e.preventDefault();
   const id = dragging;
+  const before = spot.marker?.dataset.card;
   dragging = null;
-  changeLayout((l) => moveCard(l, id, spot.section, spot.index));
+  // Place it by the card it was dropped before, as the list can leave some cards out.
+  changeLayout((l) => {
+    moveCard(l, id, spot.section);
+    if (!before) return;
+    const cards = l.find((s) => s.id === spot.section).cards;
+    cards.splice(cards.indexOf(id), 1);
+    cards.splice(cards.indexOf(before), 0, id);
+  });
 });
 
 document.addEventListener('dragend', () => {
