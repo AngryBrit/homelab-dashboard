@@ -72,6 +72,16 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 **Calls** `/status/sessions`, `/library/sections`, and `/library/sections/<key>/all` with a page size of 0 to count items. The token goes in the `X-Plex-Token` header.
 
+### Tautulli
+
+**Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode. The subtitle shows Tautulli's version.
+
+**Needs attention when** Tautulli has lost its connection to your Plex server.
+
+**Calls** `/api/v2` with the API key and these commands: `get_activity`, `server_status`, `get_history` (one row, from today) and `get_tautulli_info`. Only `get_activity` has to work: if the others fail, the card still shows the streams.
+
+*Today* means today where the dashboard runs, so set `TZ` on the container to match your own time zone.
+
 ### Jellyfin
 
 **Shows** active streams (sessions active in the last 16 minutes that are playing something), and counts of movies, series and episodes.

@@ -7,7 +7,7 @@ import { arrange, cardOf, cardsToPoll } from './layout.js';
 import { collectUnraid } from './collectors/unraid.js';
 import { collectDocker } from './collectors/docker.js';
 import { collectUnifi, resetUnifi } from './collectors/unifi.js';
-import { collectPlex, collectJellyfin, resetPlex } from './collectors/media.js';
+import { collectPlex, collectJellyfin, collectTautulli, resetPlex } from './collectors/media.js';
 import { collectSonarr, collectRadarr, collectProwlarr, collectSeerr } from './collectors/arr.js';
 import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from './collectors/torrents.js';
 import { collectSabnzbd, collectNzbget } from './collectors/usenet.js';
@@ -27,6 +27,7 @@ function buildSources(c) {
     source('docker', c.docker.enabled, () => collectDocker(c.docker), { name: 'Running apps', icon: 'docker', kind: 'docker' }),
 
     source('plex', c.plex.enabled, () => collectPlex(c.plex), { name: 'Plex', subtitle: 'Media server', icon: 'plex', url: c.plex.link }),
+    source('tautulli', c.tautulli.enabled, () => collectTautulli(c.tautulli), { name: 'Tautulli', subtitle: 'Plex stats', icon: 'tautulli', url: c.tautulli.link }),
     source('deluge', c.deluge.enabled, () => collectDeluge(c.deluge), { name: 'Deluge', subtitle: 'Torrents', icon: 'deluge', url: c.deluge.link }),
     source('sonarr', c.sonarr.enabled, () => collectSonarr(c.sonarr), { name: 'Sonarr', subtitle: 'TV', icon: 'sonarr', url: c.sonarr.link }),
     source('spotify', c.spotify.enabled, () => collectSpotify(c.spotify), { name: 'Spotify', subtitle: 'Listening stats', icon: 'spotify', url: c.spotify.link }, 120),

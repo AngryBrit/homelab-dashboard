@@ -53,6 +53,8 @@
 
   <Config Name="Plex URL" Target="PLEX_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
   <Config Name="Plex token" Target="PLEX_TOKEN" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Tautulli URL" Target="TAUTULLI_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Tautulli API key" Target="TAUTULLI_API_KEY" Default="" Mode="" Description="Settings, Web Interface, API (tick Enable API)" Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Jellyfin URL" Target="JELLYFIN_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
   <Config Name="Jellyfin API key" Target="JELLYFIN_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Sonarr URL" Target="SONARR_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>

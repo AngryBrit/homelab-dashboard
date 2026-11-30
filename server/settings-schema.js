@@ -79,6 +79,14 @@ export const GROUPS = [
     ],
   },
   {
+    id: 'tautulli', section: 'media', title: 'Tautulli', icon: 'tautulli', test: true,
+    fields: [
+      url('TAUTULLI_URL', 'Address', '', { placeholder: 'http://192.168.1.10:8181', required: true }),
+      secret('TAUTULLI_API_KEY', 'API key', 'Settings → Web Interface → API. Tick Enable API first.', { required: true }),
+      link('TAUTULLI_LINK'),
+    ],
+  },
+  {
     id: 'jellyfin', section: 'media', title: 'Jellyfin', icon: 'jellyfin', test: true,
     fields: [
       url('JELLYFIN_URL', 'Address', '', { placeholder: 'http://192.168.1.10:8096', required: true }),

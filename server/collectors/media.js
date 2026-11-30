@@ -1,5 +1,5 @@
-// Media servers: Plex and Jellyfin.
-import { getJson, join } from '../http.js';
+// Media servers: Plex and Jellyfin, plus Tautulli's view of Plex.
+import { getJson, request, join } from '../http.js';
 import { card, num } from '../util.js';
 
 const LIBRARY_TTL = 10 * 60 * 1000;
@@ -103,5 +103,81 @@ export async function collectJellyfin(cfg) {
       { value: num(counts?.EpisodeCount), label: 'Episodes' },
     ],
     note: playing.length ? { text, level: 'ok' } : { text: 'Nothing playing', level: 'idle' },
+  });
+}
+
+// ---------- Tautulli ----------
+
+const tautulliError = (message) =>
+  new Error(/api ?key/i.test(message || '') ? 'Tautulli rejected the API key' : `Tautulli: ${message || 'the request failed'}`);
+
+async function tautulliGet(cfg, cmd, extra = {}) {
+  const params = new URLSearchParams({ apikey: cfg.api_key, cmd, ...extra });
+  let data;
+  try {
+    ({ data } = await request(join(cfg.url, `/api/v2?${params}`)));
+  } catch (e) {
+    // Errors come back as { response: { result: 'error', message } }, sometimes with a 4xx status.
+    if (e.body?.response?.message) throw tautulliError(e.body.response.message);
+    throw e;
+  }
+  const r = data?.response;
+  if (!r || typeof r !== 'object') throw new Error(`Tautulli didn’t answer with its API (${new URL(cfg.url).host})`);
+  if (r.result !== 'success') throw tautulliError(r.message);
+  return r.data;
+}
+
+const DECISION = { transcode: 'Transcode', copy: 'Direct stream', 'direct play': 'Direct play' };
+
+function tautulliTitle(s) {
+  if ((s.media_type === 'episode' || s.media_type === 'track') && s.grandparent_title) return `${s.grandparent_title} · ${s.title}`;
+  return s.title || s.full_title || 'Unknown';
+}
+
+/** Today's date where the dashboard runs, as YYYY-MM-DD. */
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export async function collectTautulli(cfg) {
+  const [activity, server, history, info] = await Promise.all([
+    tautulliGet(cfg, 'get_activity'),
+    // The rest are extras: don't fail the card over them.
+    tautulliGet(cfg, 'server_status').catch(() => null),
+    tautulliGet(cfg, 'get_history', { length: '1', after: today() }).catch(() => null),
+    tautulliGet(cfg, 'get_tautulli_info').catch(() => null),
+  ]);
+  const sessions = activity?.sessions || [];
+  const streams = Number(activity?.stream_count ?? sessions.length);
+  const mbps = Number(activity?.total_bandwidth || 0) / 1000; // Tautulli reports kbps
+  const lostPlex = server?.connected === false;
+  const version = info?.tautulli_version ? `v${String(info.tautulli_version).replace(/^v/, '')}` : '';
+
+  let note;
+  if (lostPlex) note = { text: 'Tautulli can’t reach your Plex server', level: 'warn' };
+  else if (!sessions.length) note = { text: 'Nothing playing', level: 'idle' };
+
+  return card({
+    id: 'tautulli',
+    name: 'Tautulli',
+    subtitle: version ? `Plex stats · ${version}` : 'Plex stats',
+    icon: 'tautulli',
+    url: cfg.link,
+    status: lostPlex ? 'warning' : 'online',
+    stats: [
+      { value: num(streams), label: streams === 1 ? 'Stream' : 'Streams' },
+      { value: num(activity?.stream_count_transcode ?? 0), label: 'Transcoding' },
+      { value: mbps.toFixed(1), unit: 'Mbps', label: 'Bandwidth' },
+      { value: num(history?.recordsFiltered), label: 'Plays today' },
+    ],
+    itemsStyle: 'bars',
+    items: sessions.slice(0, 4).map((s) => ({
+      title: [tautulliTitle(s), s.friendly_name || s.user].filter(Boolean).join(' · '),
+      meta: s.state === 'paused' ? 'Paused' : DECISION[s.transcode_decision] || 'Playing',
+      percent: Number(s.progress_percent) || 0,
+    })),
+    note,
+    issues: lostPlex ? ['Tautulli has lost its connection to Plex'] : [],
   });
 }

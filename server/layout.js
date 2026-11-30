@@ -24,7 +24,7 @@ export const DEFAULT_LAYOUT = [
   { id: 'system', title: '', show: true, cards: ['unraid', 'unifi'] },
   {
     id: 'media', title: 'Media & apps', show: true,
-    cards: ['plex', 'deluge', 'sonarr', 'spotify', 'steam', 'radarr', 'bazarr', 'prowlarr', 'seerr', 'maintainerr', 'jellyfin', 'qbittorrent', 'sabnzbd', 'nzbget'],
+    cards: ['plex', 'deluge', 'sonarr', 'spotify', 'steam', 'radarr', 'bazarr', 'prowlarr', 'seerr', 'maintainerr', 'jellyfin', 'qbittorrent', 'sabnzbd', 'nzbget', 'tautulli'],
   },
   { id: 'network', title: 'Network & security', show: true, cards: ['authentik', 'cloudflared', 'checks'] },
   { id: 'apps', title: '', show: true, cards: ['docker'] },

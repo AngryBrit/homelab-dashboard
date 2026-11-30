@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- A Tautulli card, showing streams, transcodes, bandwidth and today's plays, with a progress bar for each stream. It asks for attention if Tautulli loses its connection to Plex.
+
 ## [1.1.1] - 2026-11-30
 
 ### Added

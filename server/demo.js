@@ -117,6 +117,13 @@ export function demoSnapshot(config) {
       stats: [{ value: '0', unit: 'kB/s', label: 'Speed' }, { value: '0', unit: 'B', label: 'Left' }, { value: '0', label: 'In queue' }, { value: '1', label: 'Failed (24 h)' }],
       note: { text: 'Failed: Another.Movie.2024.2160p', level: 'warn' },
       issues: ['NZBGet: 1 download failed in the last 24 hours, most recently Another.Movie.2024.2160p'] }),
+    card({ id: 'tautulli', name: 'Tautulli', subtitle: 'Plex stats · v2.16.0', icon: 'tautulli',
+      stats: [{ value: '2', label: 'Streams' }, { value: '1', label: 'Transcoding' }, { value: jitter(14, 3).toFixed(1), unit: 'Mbps', label: 'Bandwidth' }, { value: '9', label: 'Plays today' }],
+      itemsStyle: 'bars',
+      items: [
+        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38 },
+        { title: 'Arrival · sam', meta: 'Transcode', percent: 71 },
+      ] }),
   ];
 
   const network = [

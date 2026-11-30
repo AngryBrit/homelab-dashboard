@@ -98,6 +98,7 @@ export function buildConfig(lookup = defaultLookup) {
     },
 
     plex: svc('PLEX', ['URL', 'TOKEN']),
+    tautulli: svc('TAUTULLI', ['URL', 'API_KEY']),
     jellyfin: svc('JELLYFIN', ['URL', 'API_KEY']),
     sonarr: svc('SONARR', ['URL', 'API_KEY']),
     radarr: svc('RADARR', ['URL', 'API_KEY']),

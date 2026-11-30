@@ -69,7 +69,7 @@ On the settings page, a service that's set up but in a hidden section shows *Sec
 |---|---|---|
 | `DASHBOARD_LAYOUT` | blank (the default layout) | The layout as JSON. It's much easier to use the settings page. Setting this locks the editor there. |
 
-The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `sabnzbd`, `nzbget`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
+The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `tautulli`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `sabnzbd`, `nzbget`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
 
 ```json
 [
@@ -85,7 +85,7 @@ If the JSON in `DASHBOARD_LAYOUT` isn't valid, the dashboard logs why and uses t
 
 Every card links to its service. The link defaults to the service's URL. Set `<PREFIX>_LINK` to send it somewhere else, for example `PLEX_LINK=https://app.plex.tv`.
 
-This works for `UNRAID`, `UNIFI`, `PLEX`, `JELLYFIN`, `SONARR`, `RADARR`, `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `SABNZBD`, `NZBGET`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
+This works for `UNRAID`, `UNIFI`, `PLEX`, `TAUTULLI`, `JELLYFIN`, `SONARR`, `RADARR`, `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `SABNZBD`, `NZBGET`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
 
 - `YOUR_SPOTIFY_LINK` has no default, because `YOUR_SPOTIFY_URL` points at the API rather than the web client. Without it the Spotify card isn't clickable.
 - `STEAM_LINK` defaults to your Steam profile.
@@ -130,6 +130,7 @@ HTTP checks link to the URL they check.
 | Variable | Required | What it does |
 |---|---|---|
 | `PLEX_URL`, `PLEX_TOKEN` | both | Plex server address and [token](https://support.plex.tv/articles/204059436). |
+| `TAUTULLI_URL`, `TAUTULLI_API_KEY` | both | Key from **Settings → Web Interface → API**. Tick *Enable API* first. |
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | both | Key from **Dashboard → API keys**. |
 | `SONARR_URL`, `SONARR_API_KEY` | both | Key from **Settings → General**. |
 | `RADARR_URL`, `RADARR_API_KEY` | both | Key from **Settings → General**. |

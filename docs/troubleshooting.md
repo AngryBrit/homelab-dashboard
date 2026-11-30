@@ -59,6 +59,10 @@ If a service is missing from the *Polling* line, one of its required settings is
 
 **qBittorrent says *qBittorrent rejected the login*.** Check the username and password. qBittorrent also blocks an IP for a while after too many failed logins.
 
+**Tautulli says *Tautulli rejected the API key*.** Copy the key from **Settings → Web Interface → API**, and make sure *Enable API* is ticked and saved.
+
+**Tautulli needs attention with *Tautulli can't reach your Plex server*.** Tautulli itself has lost Plex. Check **Settings → Plex Media Server** in Tautulli. The dashboard's own Plex card is separate and may still work.
+
 **SABnzbd says *SABnzbd rejected the API key*.** Use the API key from **Config → General → Security**, not the NZB key, which can only add downloads.
 
 **NZBGet shows *HTTP 401 … · check the API key or password*.** Use *ControlUsername* and *ControlPassword* from **Settings → Security**, not your news server's login.
