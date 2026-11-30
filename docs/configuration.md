@@ -142,7 +142,8 @@ HTTP checks link to the URL they check.
 | `MAINTAINERR_API_KEY` | no | Only if your instance needs one. |
 | `DELUGE_URL`, `DELUGE_PASSWORD` | both | The Web UI address and password. |
 | `QBIT_URL` | yes | The qBittorrent Web UI address. |
-| `QBIT_USERNAME`, `QBIT_PASSWORD` | no | Leave the username blank if the dashboard's IP is on qBittorrent's *Bypass authentication* list. |
+| `QBIT_API_KEY` | no | qBittorrent 5.2 or later. The key from **Options → Web UI → Authentication**. Use this, or a username and password. |
+| `QBIT_USERNAME`, `QBIT_PASSWORD` | no | Instead of an API key. Leave both blank if the dashboard's IP is on qBittorrent's *Bypass authentication* list. |
 | `SABNZBD_URL`, `SABNZBD_API_KEY` | both | The full API key from **Config → General → Security**, not the NZB key. |
 | `NZBGET_URL` | yes | The NZBGet web interface address, for example `http://192.168.1.10:6789`. |
 | `NZBGET_USERNAME`, `NZBGET_PASSWORD` | no | *ControlUsername* and *ControlPassword* from **Settings → Security** (NZBGet's own defaults are `nzbget` and `tegbzn6789`). A restricted user works too. Leave the username blank only if NZBGet has no password. |

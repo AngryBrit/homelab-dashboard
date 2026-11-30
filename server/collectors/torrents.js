@@ -109,7 +109,24 @@ async function qbitLogin(cfg) {
   qbit.cookies = res.cookies;
 }
 
+// qBittorrent 5.2+ takes an API key instead of a login: no session, no cookies.
+// 5.4 also reads X-API-Key, which still works when a proxy uses Authorization for itself.
+async function qbitGetWithKey(cfg, path) {
+  try {
+    const res = await request(join(cfg.url, path), {
+      headers: { Authorization: `Bearer ${cfg.apiKey}`, 'X-API-Key': cfg.apiKey },
+    });
+    return res.data;
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) {
+      throw new Error('qBittorrent rejected the API key. API keys need qBittorrent 5.2 or later');
+    }
+    throw e;
+  }
+}
+
 async function qbitGet(cfg, path) {
+  if (cfg.apiKey) return qbitGetWithKey(cfg, path);
   const call = () => request(join(cfg.url, path), { headers: { Cookie: cookieHeader(qbit.cookies), Referer: cfg.url } });
   if (cfg.username && !qbit.cookies.SID) await qbitLogin(cfg);
   try {

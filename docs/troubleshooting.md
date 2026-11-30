@@ -57,6 +57,8 @@ If a service is missing from the *Polling* line, one of its required settings is
 
 **Deluge says *Deluge Web UI has no daemon configured*.** Add a daemon in the Web UI's *Connection Manager* first.
 
+**qBittorrent says *qBittorrent rejected the API key*.** Check the key in **Options → Web UI → Authentication**. API keys need qBittorrent 5.2 or later: on older versions, clear the key and use a username and password instead.
+
 **qBittorrent says *qBittorrent rejected the login*.** Check the username and password. qBittorrent also blocks an IP for a while after too many failed logins.
 
 **Tautulli says *Tautulli rejected the API key*.** Copy the key from **Settings → Web Interface → API**, and make sure *Enable API* is ticked and saved.

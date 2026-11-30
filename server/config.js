@@ -107,7 +107,7 @@ export function buildConfig(lookup = defaultLookup) {
     bazarr: svc('BAZARR', ['URL', 'API_KEY']),
     maintainerr: svc('MAINTAINERR', ['URL'], { apiKey: env('MAINTAINERR_API_KEY') }),
     deluge: svc('DELUGE', ['URL', 'PASSWORD']),
-    qbittorrent: svc('QBIT', ['URL'], { username: env('QBIT_USERNAME'), password: env('QBIT_PASSWORD') }),
+    qbittorrent: svc('QBIT', ['URL'], { apiKey: env('QBIT_API_KEY'), username: env('QBIT_USERNAME'), password: env('QBIT_PASSWORD') }),
     sabnzbd: svc('SABNZBD', ['URL', 'API_KEY']),
     nzbget: svc('NZBGET', ['URL'], { username: env('NZBGET_USERNAME'), password: env('NZBGET_PASSWORD') }),
     spotify: svc('YOUR_SPOTIFY', ['URL', 'TOKEN'], { link: env('YOUR_SPOTIFY_LINK') }),

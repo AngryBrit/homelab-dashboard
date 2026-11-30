@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- qBittorrent can use an API key (qBittorrent 5.2 or later) instead of a username and password. Add it on the settings page or with `QBIT_API_KEY`.
+
 ## [1.2.1] - 2026-11-30
 
 ### Changed

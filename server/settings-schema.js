@@ -145,7 +145,8 @@ export const GROUPS = [
     id: 'qbittorrent', section: 'downloads', title: 'qBittorrent', icon: 'qbittorrent', test: true,
     fields: [
       url('QBIT_URL', 'Web UI address', '', { placeholder: 'http://192.168.1.10:8080', required: true }),
-      { key: 'QBIT_USERNAME', label: 'Username', type: 'text', help: 'Leave blank if this dashboard’s IP is on qBittorrent’s bypass list.' },
+      secret('QBIT_API_KEY', 'API key', 'qBittorrent 5.2 or later: Options → Web UI → Authentication. Use this, or a username and password.'),
+      { key: 'QBIT_USERNAME', label: 'Username', type: 'text', help: 'Instead of an API key. Leave both blank if this dashboard’s IP is on qBittorrent’s bypass list.' },
       secret('QBIT_PASSWORD', 'Password'),
       link('QBIT_LINK'),
     ],

@@ -150,7 +150,7 @@ Polled every 2 minutes.
 
 **Shows** the same as Deluge.
 
-**Calls** `/api/v2/auth/login` (unless the username is blank), `/api/v2/transfer/info` and `/api/v2/torrents/info`. It signs in again if the session expires.
+**Calls** `/api/v2/transfer/info` and `/api/v2/torrents/info`. With an API key (qBittorrent 5.2 or later), the key goes in the `Authorization: Bearer` and `X-API-Key` headers and there's no login. Otherwise it signs in with `/api/v2/auth/login` (unless the username is blank), and signs in again if the session expires.
 
 ### SABnzbd
 
