@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- Images are also published to Docker Hub as [`angrybrit/homelab-dashboard`](https://hub.docker.com/r/angrybrit/homelab-dashboard), with the same tags as on GitHub.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

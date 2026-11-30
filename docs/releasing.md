@@ -26,7 +26,9 @@ Prereleases such as `1.3.0-rc.1` are for trying out larger changes. They get the
 
 ## Image tags
 
-| Event | Tags published to `ghcr.io/angrybrit/homelab-dashboard` |
+Every image is published to both `ghcr.io/angrybrit/homelab-dashboard` and `angrybrit/homelab-dashboard` on Docker Hub, with the same tags.
+
+| Event | Tags published |
 |---|---|
 | Push a tag `v1.2.3` | `1.2.3`, `1.2`, `1`, `latest`, `sha-<commit>` |
 | Push a tag `v1.3.0-rc.1` | `1.3.0-rc.1`, `sha-<commit>` |
@@ -34,6 +36,14 @@ Prereleases such as `1.3.0-rc.1` are for trying out larger changes. They get the
 | Pull request | Built to check it works, but not published |
 
 `latest` only moves when there's a release, so people on `latest` get tested releases rather than every commit to `main`.
+
+Releases also copy `README.md` to the Docker Hub overview page, with relative links turned into links to GitHub.
+
+### Docker Hub access
+
+Publishing to Docker Hub needs a repository secret called `DOCKERHUB_TOKEN`. Create a personal access token on Docker Hub under **Account settings → Personal access tokens**, with **Read, Write, Delete** access. Delete access is what lets the workflow update the overview page. Then add it on GitHub under **Settings → Secrets and variables → Actions**, or run `gh secret set DOCKERHUB_TOKEN` and paste it in. The Docker Hub account name is set in the workflow's `DOCKERHUB_USERNAME`.
+
+Without the secret, the workflow still publishes to GitHub and skips Docker Hub.
 
 ## The changelog
 

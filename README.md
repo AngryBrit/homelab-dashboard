@@ -17,7 +17,7 @@ node server/index.js --demo      # needs Node 20+
 
 **Quickest:** copy this folder to `/mnt/user/appdata/homelab-dashboard-src/`, copy `.env.example` to `.env`, then run `docker compose up -d --build` in that folder.
 
-**Or use the published image** `ghcr.io/angrybrit/homelab-dashboard:latest` with the template in `unraid/homelab-dashboard.xml`. Keep the *Config folder* mapping, which is where your settings are saved.
+**Or use the published image**, `angrybrit/homelab-dashboard:latest` on Docker Hub or `ghcr.io/angrybrit/homelab-dashboard:latest` on GitHub, with the template in `unraid/homelab-dashboard.xml`. Both are the same image. Keep the *Config folder* mapping, which is where your settings are saved.
 
 Then open `http://<unraid-ip>:3000`, select the gear in the header, choose an admin password and add your services. The [installation guide](docs/installation.md) covers both routes step by step, plus image tags, updating and security.
 

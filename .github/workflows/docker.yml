@@ -1,9 +1,12 @@
-# Builds the image and publishes it to GitHub Container Registry.
+# Builds the image and publishes it to GitHub Container Registry and Docker Hub.
 #
 #   push to main         -> :edge and :sha-<commit>
-#   push a tag v1.2.3    -> :1.2.3, :1.2, :1, :latest and a GitHub release
+#   push a tag v1.2.3    -> :1.2.3, :1.2, :1, :latest, a GitHub release and
+#                           the Docker Hub overview (from README.md)
 #   pull request         -> build only, nothing published
 #
+# Docker Hub needs a DOCKERHUB_TOKEN repository secret: a Docker Hub personal
+# access token with Read, Write, Delete access. Without it, only GHCR is used.
 # See docs/releasing.md for how to cut a release.
 name: Build image
 
@@ -17,6 +20,12 @@ on:
 permissions:
   contents: read
   packages: write
+
+env:
+  DOCKERHUB_USERNAME: angrybrit
+  DOCKERHUB_IMAGE: docker.io/angrybrit/homelab-dashboard
+  # Secrets can't be used in `if:` directly, so note whether there is one.
+  HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
 
 jobs:
   build:
@@ -47,10 +56,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request' && env.HAS_DOCKERHUB == 'true'
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: |
+            ghcr.io/${{ github.repository }}
+            name=${{ env.DOCKERHUB_IMAGE }},enable=${{ env.HAS_DOCKERHUB == 'true' }}
           flavor: latest=false
           tags: |
             type=semver,pattern={{version}}
@@ -68,6 +85,27 @@ jobs:
           build-args: REVISION=${{ github.sha }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Its own job, so a token without Delete access only fails this step and
+  # doesn't hold up the GitHub release.
+  dockerhub-overview:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_DOCKERHUB == 'true'
+
+      - name: Copy README.md to the Docker Hub overview
+        if: env.HAS_DOCKERHUB == 'true'
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: angrybrit/homelab-dashboard
+          short-description: A single-page dashboard for an unRAID server, with a settings page for every service.
+          readme-filepath: ./README.md
+          enable-url-completion: true
 
   release:
     needs: build
