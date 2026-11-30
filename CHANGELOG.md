@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
 ### Added
 
 - Images are also published to Docker Hub as [`angrybrit/homelab-dashboard`](https://hub.docker.com/r/angrybrit/homelab-dashboard), with the same tags as on GitHub.
@@ -53,6 +55,7 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/AngryBrit/homelab-dashboard/releases/tag/v1.0.0
