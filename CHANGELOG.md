@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Fixed
+
+- The UniFi chart, 24-hour peak and top clients were empty on UniFi Network 11, which moved traffic history to a new statistics engine. The card now reads Network 11's statistics, and still uses the older reports on Network 10 and earlier. If the history is refused, the chart explains how to fix it: on Network 11, an account used for history needs Full Admin access to Network.
+
 ## [1.3.1] - 2026-11-30
 
 ### Changed

@@ -43,14 +43,25 @@ Each card reads from one service. This page covers what each card shows, when it
 |---|---|---|
 | `stat/health` | every poll | Speeds, WAN status, client counts |
 | `stat/sta` | every poll | Client names and fallback counts |
-| `stat/report/hourly.site` | every 5 minutes | 7 days of hourly WAN traffic |
-| `stat/report/5minutes.site` | every 5 minutes | 24-hour peak |
-| `stat/report/hourly.user` | every 5 minutes | Top clients over 24 hours |
+| `stat/report/hourly.site` | every 5 minutes | 7 days of hourly WAN traffic (Network 10 and earlier) |
+| `stat/report/5minutes.site` | every 5 minutes | 24-hour peak (Network 10 and earlier) |
+| `stat/report/hourly.user` | every 5 minutes | Top clients over 24 hours (Network 10 and earlier) |
+| `self` | once | The site's ID in Network 11's statistics |
 | `rest/user` | when an unknown client appears | Friendly client names |
 
-If the per-client report is empty, top clients fall back to data used since each client connected, and the card says so.
+**Network 11** moved traffic history to a new statistics engine, and the `stat/report` endpoints above now answer with no data. The card asks `/v2/api/stats/source` (under `/proxy/network` on UniFi OS) which engine the controller uses, once an hour. On Network 11 it reads history from `/v2/api/stats/recent/series` instead, every 5 minutes:
 
-If the hourly report fails or is empty, the chart says why instead of drawing, and the container log has the same message. Some UniFi Network versions don't let API keys read the `stat/report` endpoints, even though everything else works. Set a username and password as well as the key, and the card uses them for the reports only.
+| Schema | Period | For |
+|---|---|---|
+| `wanBySite` | `WEEK` (hourly points) | 7 days of hourly WAN traffic |
+| `wanBySite` | `DAY` (5-minute points) | 24-hour peak |
+| `activityBySiteByClient` | `DAY` | Top clients over 24 hours |
+
+Network 11 starts its statistics again from the upgrade, so older history isn't available.
+
+If the per-client figures are empty, top clients fall back to data used since each client connected, and the card says so.
+
+If the history fails or is empty, the chart says why instead of drawing, and the container log has the same message. Some UniFi Network versions don't let API keys read history, even though everything else works. Set a username and password as well as the key, and the card uses them for history only. On Network 11 that account needs **Full Admin** access to Network: *View Only* accounts are refused.
 
 With a username and password it signs in at `/api/auth/login` (or `/api/login` for classic), keeps the session cookie and CSRF token, and signs in again if the session expires.
 
