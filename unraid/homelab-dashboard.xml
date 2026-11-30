@@ -8,7 +8,7 @@
 -->
 <Container version="2">
   <Name>homelab-dashboard</Name>
-  <Repository>ghcr.io/angrybrit/dashboard:latest</Repository>
+  <Repository>ghcr.io/angrybrit/homelab-dashboard:latest</Repository>
   <Registry/>
   <Network>bridge</Network>
   <MyIP/>
