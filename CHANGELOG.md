@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-11-30
+
 ### Changed
 
 - The unRAID template is much shorter. It only has the port, the config folder, the Docker socket, the update status file, the time zone and (under *Show more settings*) the passwords, because every service is set up on the settings page. It now uses the Docker Hub image. Existing containers aren't affected, and you can still add any variable by hand.
@@ -65,7 +67,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.0.0...v1.1.0
