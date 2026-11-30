@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
 ### Added
 
 - A Tautulli card, showing streams, transcodes, bandwidth and today's plays, with a progress bar for each stream. It asks for attention if Tautulli loses its connection to Plex.
@@ -59,7 +61,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/AngryBrit/homelab-dashboard/releases/tag/v1.0.0
