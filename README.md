@@ -27,7 +27,7 @@ Then open `http://<unraid-ip>:3000`, select the gear in the header, choose an ad
 |---|---|
 | System | unRAID (GraphQL API, or `/proc` and mounted shares), UniFi (UniFi OS gateways and self-hosted controllers), Docker |
 | Media | Plex, Jellyfin, Sonarr, Radarr, Prowlarr, Seerr, Overseerr, Jellyseerr, Bazarr, Maintainerr |
-| Downloads | Deluge, qBittorrent |
+| Downloads | Deluge, qBittorrent, SABnzbd, NZBGet |
 | Personal | Spotify (through a self-hosted your_spotify), Steam |
 | Network and security | Authentik, Cloudflare Tunnel, HTTP up/down checks |
 

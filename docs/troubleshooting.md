@@ -59,6 +59,14 @@ If a service is missing from the *Polling* line, one of its required settings is
 
 **qBittorrent says *qBittorrent rejected the login*.** Check the username and password. qBittorrent also blocks an IP for a while after too many failed logins.
 
+**SABnzbd says *SABnzbd rejected the API key*.** Use the API key from **Config → General → Security**, not the NZB key, which can only add downloads.
+
+**NZBGet shows *HTTP 401 … · check the API key or password*.** Use *ControlUsername* and *ControlPassword* from **Settings → Security**, not your news server's login.
+
+**SABnzbd or NZBGet says *didn't answer with its API*.** The address reached something else, often a reverse proxy or a different app on that port. Use the address you open the web interface on, including any URL base you've set, such as `http://192.168.1.10:8080/sabnzbd`.
+
+**SABnzbd or NZBGet needs attention after a failed download.** The card counts downloads that failed in the last 24 hours. It clears by itself after a day, or when you delete the failed item from the client's history.
+
 **Steam says *Steam ID not found*.** Use the 17-digit SteamID64, not your custom URL name. Recently played games only appear if your profile's game details are public.
 
 **Spotify shows dashes.** `YOUR_SPOTIFY_URL` must point at the your_spotify **API server**, not its web client. Make sure the public token is still valid.

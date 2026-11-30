@@ -142,6 +142,20 @@ Polled every 2 minutes.
 
 **Calls** `/api/v2/auth/login` (unless the username is blank), `/api/v2/transfer/info` and `/api/v2/torrents/info`. It signs in again if the session expires.
 
+### SABnzbd
+
+**Shows** the download speed, how much is left to download, the number of items in the queue, the downloads that failed in the last 24 hours, and a progress bar for the item downloading now. The subtitle shows the version, and the status says *Paused* while the queue is paused.
+
+**Needs attention** when a download has failed in the last 24 hours. The note names the most recent one.
+
+**Calls** `/api?mode=queue` and `/api?mode=history` (the 30 most recent items) with the API key. If the history call fails, the card still shows the queue.
+
+### NZBGet
+
+**Shows** and **needs attention** the same as SABnzbd.
+
+**Calls** NZBGet's JSON-RPC endpoint (`/jsonrpc`) with basic auth: `status`, `listgroups`, `history` and `version` every poll.
+
 ## Personal
 
 ### Spotify (through your_spotify)

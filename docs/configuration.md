@@ -69,7 +69,7 @@ On the settings page, a service that's set up but in a hidden section shows *Sec
 |---|---|---|
 | `DASHBOARD_LAYOUT` | blank (the default layout) | The layout as JSON. It's much easier to use the settings page. Setting this locks the editor there. |
 
-The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
+The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `sabnzbd`, `nzbget`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
 
 ```json
 [
@@ -85,7 +85,7 @@ If the JSON in `DASHBOARD_LAYOUT` isn't valid, the dashboard logs why and uses t
 
 Every card links to its service. The link defaults to the service's URL. Set `<PREFIX>_LINK` to send it somewhere else, for example `PLEX_LINK=https://app.plex.tv`.
 
-This works for `UNRAID`, `UNIFI`, `PLEX`, `JELLYFIN`, `SONARR`, `RADARR`, `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
+This works for `UNRAID`, `UNIFI`, `PLEX`, `JELLYFIN`, `SONARR`, `RADARR`, `PROWLARR`, `SEERR`, `BAZARR`, `MAINTAINERR`, `DELUGE`, `QBIT`, `SABNZBD`, `NZBGET`, `AUTHENTIK`, `STEAM`, `CLOUDFLARED` and `YOUR_SPOTIFY`. There are three special cases:
 
 - `YOUR_SPOTIFY_LINK` has no default, because `YOUR_SPOTIFY_URL` points at the API rather than the web client. Without it the Spotify card isn't clickable.
 - `STEAM_LINK` defaults to your Steam profile.
@@ -142,6 +142,9 @@ HTTP checks link to the URL they check.
 | `DELUGE_URL`, `DELUGE_PASSWORD` | both | The Web UI address and password. |
 | `QBIT_URL` | yes | The qBittorrent Web UI address. |
 | `QBIT_USERNAME`, `QBIT_PASSWORD` | no | Leave the username blank if the dashboard's IP is on qBittorrent's *Bypass authentication* list. |
+| `SABNZBD_URL`, `SABNZBD_API_KEY` | both | The full API key from **Config → General → Security**, not the NZB key. |
+| `NZBGET_URL` | yes | The NZBGet web interface address, for example `http://192.168.1.10:6789`. |
+| `NZBGET_USERNAME`, `NZBGET_PASSWORD` | no | *ControlUsername* and *ControlPassword* from **Settings → Security** (NZBGet's own defaults are `nzbget` and `tegbzn6789`). A restricted user works too. Leave the username blank only if NZBGet has no password. |
 
 ## Personal
 

@@ -110,6 +110,13 @@ export function demoSnapshot(config) {
     card({ id: 'qbittorrent', name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent',
       stats: [{ value: jitter(3.4, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '420', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '2', label: 'Seeding' }],
       progress: { label: 'ubuntu-26.04-desktop-amd64.iso', percent: 42 } }),
+    card({ id: 'sabnzbd', name: 'SABnzbd', subtitle: 'Usenet · v4.5.5', icon: 'sabnzbd',
+      stats: [{ value: jitter(38, 8).toFixed(1), unit: 'MB/s', label: 'Speed' }, { value: '14.2', unit: 'GiB', label: 'Left' }, { value: '3', label: 'In queue' }, { value: '0', label: 'Failed (24 h)' }],
+      progress: { label: 'Some.Show.S02E05.1080p.WEB', percent: 71 } }),
+    card({ id: 'nzbget', name: 'NZBGet', subtitle: 'Usenet · v25.4', icon: 'nzbget', status: 'warning',
+      stats: [{ value: '0', unit: 'kB/s', label: 'Speed' }, { value: '0', unit: 'B', label: 'Left' }, { value: '0', label: 'In queue' }, { value: '1', label: 'Failed (24 h)' }],
+      note: { text: 'Failed: Another.Movie.2024.2160p', level: 'warn' },
+      issues: ['NZBGet: 1 download failed in the last 24 hours, most recently Another.Movie.2024.2160p'] }),
   ];
 
   const network = [

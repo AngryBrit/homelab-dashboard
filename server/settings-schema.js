@@ -142,6 +142,23 @@ export const GROUPS = [
       link('QBIT_LINK'),
     ],
   },
+  {
+    id: 'sabnzbd', section: 'downloads', title: 'SABnzbd', icon: 'sabnzbd', test: true,
+    fields: [
+      url('SABNZBD_URL', 'Address', '', { placeholder: 'http://192.168.1.10:8080', required: true }),
+      secret('SABNZBD_API_KEY', 'API key', 'Config → General → Security. The full API key, not the NZB key.', { required: true }),
+      link('SABNZBD_LINK'),
+    ],
+  },
+  {
+    id: 'nzbget', section: 'downloads', title: 'NZBGet', icon: 'nzbget', test: true,
+    fields: [
+      url('NZBGET_URL', 'Address', '', { placeholder: 'http://192.168.1.10:6789', required: true }),
+      { key: 'NZBGET_USERNAME', label: 'Username', type: 'text', placeholder: 'nzbget', help: 'Settings → Security → ControlUsername. A restricted user works too.' },
+      secret('NZBGET_PASSWORD', 'Password', 'Settings → Security → ControlPassword.'),
+      link('NZBGET_LINK'),
+    ],
+  },
 
   {
     id: 'spotify', section: 'personal', title: 'Spotify', icon: 'spotify', test: true,

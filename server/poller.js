@@ -10,6 +10,7 @@ import { collectUnifi, resetUnifi } from './collectors/unifi.js';
 import { collectPlex, collectJellyfin, resetPlex } from './collectors/media.js';
 import { collectSonarr, collectRadarr, collectProwlarr, collectSeerr } from './collectors/arr.js';
 import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from './collectors/torrents.js';
+import { collectSabnzbd, collectNzbget } from './collectors/usenet.js';
 import { collectBazarr, collectMaintainerr } from './collectors/media-tools.js';
 import { collectSpotify, collectSteam } from './collectors/personal.js';
 import { collectAuthentik, collectCloudflared, collectCheck, resetCloudflared, resetChecks } from './collectors/network.js';
@@ -37,6 +38,8 @@ function buildSources(c) {
     source('maintainerr', c.maintainerr.enabled, () => collectMaintainerr(c.maintainerr), { name: 'Maintainerr', subtitle: 'Clean-up', icon: 'maintainerr', url: c.maintainerr.link }, 120),
     source('jellyfin', c.jellyfin.enabled, () => collectJellyfin(c.jellyfin), { name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin', url: c.jellyfin.link }),
     source('qbittorrent', c.qbittorrent.enabled, () => collectQbittorrent(c.qbittorrent), { name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent', url: c.qbittorrent.link }),
+    source('sabnzbd', c.sabnzbd.enabled, () => collectSabnzbd(c.sabnzbd), { name: 'SABnzbd', subtitle: 'Usenet', icon: 'sabnzbd', url: c.sabnzbd.link }),
+    source('nzbget', c.nzbget.enabled, () => collectNzbget(c.nzbget), { name: 'NZBGet', subtitle: 'Usenet', icon: 'nzbget', url: c.nzbget.link }),
 
     source('authentik', c.authentik.enabled, () => collectAuthentik(c.authentik), { name: 'Authentik', subtitle: 'SSO', icon: 'authentik', url: c.authentik.link }),
     source('cloudflared', c.cloudflared.enabled, () => collectCloudflared(c.cloudflared), { name: 'Cloudflare', subtitle: 'Tunnel', icon: 'cloudflare', url: c.cloudflared.link }),

@@ -8,6 +8,7 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ### Added
 
+- SABnzbd and NZBGet cards, showing download speed, what's left, the queue, the current download and downloads that failed in the last 24 hours.
 - A settings page at `/settings`, reached from the gear in the dashboard's header. You can set up every service there, including API keys and passwords, and changes apply as soon as you save, with no restart.
 - **Test connection** for each service, which tries your changes before you save them.
 - An admin password for the settings page. You choose it on first visit, or set it with the new `SETTINGS_PASSWORD` variable.
