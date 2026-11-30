@@ -3,22 +3,24 @@
   unRAID container template.
   Copy to /boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml,
   then Docker tab → Add Container → Template: homelab-dashboard.
-  Set Repository to the image you built or published (see docs/installation.md).
   Tags: :latest is the newest release, :1 stays on 1.x, :edge follows main.
-  Leave any service blank to hide its card, or set services up later on the
-  dashboard's settings page (/settings). A value set here locks that setting.
+
+  Services are set up on the dashboard's settings page (/settings), so they
+  aren't listed here. Any setting can still be fixed with an environment
+  variable: add it with "Add another Path, Port, Variable, Label or Device".
+  A variable locks that setting on the page. See docs/configuration.md.
 -->
 <Container version="2">
   <Name>homelab-dashboard</Name>
-  <Repository>ghcr.io/angrybrit/homelab-dashboard:latest</Repository>
-  <Registry/>
+  <Repository>angrybrit/homelab-dashboard:latest</Repository>
+  <Registry>https://hub.docker.com/r/angrybrit/homelab-dashboard</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
   <Support>https://github.com/AngryBrit/homelab-dashboard/issues</Support>
   <Project>https://github.com/AngryBrit/homelab-dashboard</Project>
-  <Overview>Single-page homelab dashboard: unRAID storage and system, UniFi traffic, media apps, torrents, network services and running containers.</Overview>
+  <Overview>Single-page homelab dashboard: unRAID storage and system, UniFi traffic, media and download apps, network services and running containers. Set your services up on its settings page, at /settings.</Overview>
   <Category>Tools: Status:Stable</Category>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <Icon>https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png</Icon>
@@ -29,67 +31,9 @@
   <Config Name="Config folder" Target="/config" Default="/mnt/user/appdata/homelab-dashboard" Mode="rw" Description="Where settings from the settings page are saved" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/homelab-dashboard</Config>
   <Config Name="Docker socket" Target="/var/run/docker.sock" Default="/var/run/docker.sock" Mode="ro" Description="Running apps table (container list, CPU, memory, network)" Type="Path" Display="always" Required="false" Mask="false">/var/run/docker.sock</Config>
   <Config Name="Update status" Target="/host/unraid-update-status.json" Default="/var/lib/docker/unraid-update-status.json" Mode="ro" Description="unRAID's container update checker, for 'Update available' flags" Type="Path" Display="always" Required="false" Mask="false">/var/lib/docker/unraid-update-status.json</Config>
+  <Config Name="Time zone" Target="TZ" Default="Europe/London" Mode="" Description="Used for dates worked out on the server, such as today's plays" Type="Variable" Display="always" Required="false" Mask="false">Europe/London</Config>
 
-  <Config Name="Title" Target="DASHBOARD_TITLE" Default="" Mode="" Description="Default: HomeLab" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Refresh seconds" Target="REFRESH_SECONDS" Default="" Mode="" Description="Seconds between checks. Default: 30" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Time zone" Target="TZ" Default="Europe/London" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/London</Config>
-  <Config Name="Demo mode" Target="DEMO" Default="" Mode="" Description="true shows sample data" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Layout" Target="DASHBOARD_LAYOUT" Default="" Mode="" Description="Leave blank and arrange sections on the settings page. JSON; filling this in locks the page's layout editor" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Settings password" Target="SETTINGS_PASSWORD" Default="" Mode="" Description="Optional. Admin password for the settings page; otherwise you choose one on first visit" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Dashboard username" Target="DASHBOARD_USERNAME" Default="" Mode="" Description="Optional basic auth" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Dashboard password" Target="DASHBOARD_PASSWORD" Default="" Mode="" Description="Optional basic auth" Type="Variable" Display="advanced" Required="false" Mask="true"/>
-
-  <Config Name="unRAID URL" Target="UNRAID_URL" Default="" Mode="" Description="e.g. http://192.168.1.10" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="unRAID API key" Target="UNRAID_API_KEY" Default="" Mode="" Description="Settings → Management Access → API Keys" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="unRAID card name" Target="UNRAID_NAME" Default="" Mode="" Description="Default: unRAID" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Hide containers" Target="DOCKER_HIDE" Default="" Mode="" Description="Comma-separated container names. Default: homelab-dashboard" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-
-  <Config Name="UniFi URL" Target="UNIFI_URL" Default="" Mode="" Description="e.g. https://192.168.1.1" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="UniFi API key" Target="UNIFI_API_KEY" Default="" Mode="" Description="Or use username and password below" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="UniFi username" Target="UNIFI_USERNAME" Default="" Mode="" Description="Local admin account" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="UniFi password" Target="UNIFI_PASSWORD" Default="" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="true"/>
-  <Config Name="UniFi site" Target="UNIFI_SITE" Default="" Mode="" Description="Default: default" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="UniFi controller" Target="UNIFI_CONTROLLER" Default="" Mode="" Description="unifios (default; UDM/UDR/Cloud Gateway) or classic" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-
-  <Config Name="Plex URL" Target="PLEX_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Plex token" Target="PLEX_TOKEN" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Tautulli URL" Target="TAUTULLI_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Tautulli API key" Target="TAUTULLI_API_KEY" Default="" Mode="" Description="Settings, Web Interface, API (tick Enable API)" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Jellyfin URL" Target="JELLYFIN_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Jellyfin API key" Target="JELLYFIN_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Sonarr URL" Target="SONARR_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Sonarr API key" Target="SONARR_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Radarr URL" Target="RADARR_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Radarr API key" Target="RADARR_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Prowlarr URL" Target="PROWLARR_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Prowlarr API key" Target="PROWLARR_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Seerr URL" Target="SEERR_URL" Default="" Mode="" Description="Overseerr, Jellyseerr or Seerr" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Seerr API key" Target="SEERR_API_KEY" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Seerr card name" Target="SEERR_NAME" Default="" Mode="" Description="Default: Seerr" Type="Variable" Display="advanced" Required="false" Mask="false"/>
-
-  <Config Name="Bazarr URL" Target="BAZARR_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Bazarr API key" Target="BAZARR_API_KEY" Default="" Mode="" Description="Settings → General → Security" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Maintainerr URL" Target="MAINTAINERR_URL" Default="" Mode="" Description="e.g. http://192.168.1.10:6246" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Maintainerr API key" Target="MAINTAINERR_API_KEY" Default="" Mode="" Description="Only if your instance requires one" Type="Variable" Display="advanced" Required="false" Mask="true"/>
-
-  <Config Name="Deluge URL" Target="DELUGE_URL" Default="" Mode="" Description="Web UI address" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Deluge password" Target="DELUGE_PASSWORD" Default="" Mode="" Description="Web UI password" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="qBittorrent URL" Target="QBIT_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="qBittorrent username" Target="QBIT_USERNAME" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="qBittorrent password" Target="QBIT_PASSWORD" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="SABnzbd URL" Target="SABNZBD_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="SABnzbd API key" Target="SABNZBD_API_KEY" Default="" Mode="" Description="Config, General, Security" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="NZBGet URL" Target="NZBGET_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="NZBGet username" Target="NZBGET_USERNAME" Default="" Mode="" Description="ControlUsername from Settings, Security" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="NZBGet password" Target="NZBGET_PASSWORD" Default="" Mode="" Description="ControlPassword from Settings, Security" Type="Variable" Display="always" Required="false" Mask="true"/>
-
-  <Config Name="your_spotify API URL" Target="YOUR_SPOTIFY_URL" Default="" Mode="" Description="The your_spotify server (API), not the client" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="your_spotify public token" Target="YOUR_SPOTIFY_TOKEN" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Steam API key" Target="STEAM_API_KEY" Default="" Mode="" Description="steamcommunity.com/dev/apikey" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="Steam ID" Target="STEAM_ID" Default="" Mode="" Description="17-digit SteamID64" Type="Variable" Display="always" Required="false" Mask="false"/>
-
-  <Config Name="Authentik URL" Target="AUTHENTIK_URL" Default="" Mode="" Description="" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="Authentik token" Target="AUTHENTIK_TOKEN" Default="" Mode="" Description="Admin API token" Type="Variable" Display="always" Required="false" Mask="true"/>
-  <Config Name="cloudflared metrics URL" Target="CLOUDFLARED_METRICS_URL" Default="" Mode="" Description="e.g. http://192.168.1.10:2000/metrics" Type="Variable" Display="always" Required="false" Mask="false"/>
-  <Config Name="HTTP checks" Target="HTTP_CHECKS" Default="" Mode="" Description="Name|URL|icon; Name|URL|icon" Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Settings password" Target="SETTINGS_PASSWORD" Default="" Mode="" Description="Optional. Admin password for the settings page; otherwise you choose one on first visit" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Dashboard username" Target="DASHBOARD_USERNAME" Default="" Mode="" Description="Optional basic auth for the whole dashboard" Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Dashboard password" Target="DASHBOARD_PASSWORD" Default="" Mode="" Description="Optional basic auth for the whole dashboard" Type="Variable" Display="advanced" Required="false" Mask="true"/>
 </Container>

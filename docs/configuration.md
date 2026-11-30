@@ -3,7 +3,7 @@
 There are two ways to configure the dashboard, and you can mix them:
 
 - **The settings page.** Select the gear in the dashboard's header, or go to `http://<server>:3000/settings`. Changes apply as soon as you save them, with no restart.
-- **Environment variables.** With Compose they go in `.env` (copy `.env.example`). With the unRAID template they're the fields on the container's edit page. The template shows the common ones; add any others with **Add another Path, Port, Variable, Label or Device → Variable**.
+- **Environment variables.** With Compose they go in `.env` (copy `.env.example`). With the unRAID template, add them on the container's edit page with **Add another Path, Port, Variable, Label or Device → Variable**. The template only lists the time zone and the passwords, which can't be set on the settings page.
 
 Every setting on this page is listed under its environment variable name. The settings page uses the same names behind the scenes.
 
@@ -29,7 +29,7 @@ Some settings can only be set with environment variables, because they need a re
 - **True or false** settings accept `1`, `true`, `yes` or `on` (in any case) as true. Anything else, or blank, is false.
 - **Lists** (`DOCKER_HIDE`, `STORAGE_PATHS`) are separated by commas. `HTTP_CHECKS` uses semicolons, because its entries contain other punctuation.
 - **Use LAN addresses** such as `http://192.168.1.10:8989`. A container's name only resolves when both containers are on the same custom Docker network, and the default bridge network isn't one.
-- **Only fill in what you mean to lock.** `.env.example` and the unRAID template leave every setting blank, so the settings page can manage all of them. Fill in a variable only if you want that setting fixed.
+- **Only fill in what you mean to lock.** `.env.example` leaves every setting blank and the unRAID template leaves services out, so the settings page can manage all of them. Fill in a variable only if you want that setting fixed.
 
 Changes to environment variables take effect when the container restarts. Changes on the settings page take effect when you save.
 

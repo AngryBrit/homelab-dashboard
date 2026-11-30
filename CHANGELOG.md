@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- The unRAID template is much shorter. It only has the port, the config folder, the Docker socket, the update status file, the time zone and (under *Show more settings*) the passwords, because every service is set up on the settings page. It now uses the Docker Hub image. Existing containers aren't affected, and you can still add any variable by hand.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added

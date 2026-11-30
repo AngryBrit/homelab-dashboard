@@ -122,7 +122,7 @@ The group also becomes a card in the layout editor. It starts in the section mat
 
 **5. Add sample data** to `server/demo.js`, so the card shows up in demo mode.
 
-**6. Document it.** Add the variables to `.env.example` (blank) and `unraid/homelab-dashboard.xml` (blank, with `Mask="true"` on secrets), then update [configuration.md](configuration.md), [integrations.md](integrations.md), the list in the main README, and the *Unreleased* section of [CHANGELOG.md](../CHANGELOG.md).
+**6. Document it.** Add the variables to `.env.example` (blank), then update [configuration.md](configuration.md), [integrations.md](integrations.md), the list in the main README, and the *Unreleased* section of [CHANGELOG.md](../CHANGELOG.md).
 
 The generic card layout in `public/app.js` (`serviceCard`) handles any card with the fields above. Only cards that need a different layout, like unRAID, UniFi and Docker, have their own render functions.
 

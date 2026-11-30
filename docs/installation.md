@@ -36,9 +36,16 @@ To update, pull or copy the new code into the folder and run `docker compose up 
 
 ### Option B: use the published image and the unRAID template
 
-1. The GitHub workflow in `.github/workflows/docker.yml` publishes the same image to two places: `angrybrit/homelab-dashboard` on Docker Hub and `ghcr.io/angrybrit/homelab-dashboard` on GitHub. Use either. The template uses GitHub's. To use Docker Hub, change `<Repository>` to `angrybrit/homelab-dashboard:latest`, or edit *Repository* when you add the container.
-2. Copy `unraid/homelab-dashboard.xml` to `/boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml`. If you publish from your own fork, change `<Repository>` to your image. A fork publishes to `ghcr.io/<owner>/<repo>` and, once you add a `DOCKERHUB_TOKEN` secret and change the account in the workflow, to Docker Hub.
-3. Go to **Docker → Add Container** and choose the *homelab-dashboard* template. Check the *Config folder* path, which is where settings from the settings page are saved. You can fill in your services here, or leave them blank and use the settings page. Then select **Apply**.
+1. The GitHub workflow in `.github/workflows/docker.yml` publishes the same image to two places: `angrybrit/homelab-dashboard` on Docker Hub and `ghcr.io/angrybrit/homelab-dashboard` on GitHub. Use either. The template uses Docker Hub's. To use GitHub's, change *Repository* to `ghcr.io/angrybrit/homelab-dashboard:latest` when you add the container.
+2. Copy `unraid/homelab-dashboard.xml` to `/boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml`. From the unRAID terminal:
+
+   ```bash
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml \
+     https://raw.githubusercontent.com/AngryBrit/homelab-dashboard/main/unraid/homelab-dashboard.xml
+   ```
+
+   If you publish from your own fork, change `<Repository>` to your image. A fork publishes to `ghcr.io/<owner>/<repo>` and, once you add a `DOCKERHUB_TOKEN` secret and change the account in the workflow, to Docker Hub.
+3. Go to **Docker → Add Container** and choose the *homelab-dashboard* template. Check the *Config folder* path, which is where settings from the settings page are saved, and the *Time zone*. Then select **Apply**. Services are set up on the settings page once it's running. The template has no fields for them, but you can still add any variable from [Configuration](configuration.md) with **Add another Path, Port, Variable, Label or Device**.
 
 Open `http://<unraid-ip>:3000`.
 
