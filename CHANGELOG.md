@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
 ### Added
 
 - You can add a second and third Sonarr and Radarr, for example one for anime or 4K. Each gets its own card. Use **Add another Sonarr** or **Add another Radarr** on the settings page, or the `SONARR_2_…`, `SONARR_3_…`, `RADARR_2_…` and `RADARR_3_…` variables.
@@ -102,7 +104,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.2.1...v1.3.0
