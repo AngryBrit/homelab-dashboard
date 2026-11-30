@@ -8,11 +8,11 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ### Added
 
-- SABnzbd and NZBGet cards, showing download speed, what's left, the queue, the current download and downloads that failed in the last 24 hours.
 - A settings page at `/settings`, reached from the gear in the dashboard's header. You can set up every service there, including API keys and passwords, and changes apply as soon as you save, with no restart.
 - **Test connection** for each service, which tries your changes before you save them.
 - An admin password for the settings page. You choose it on first visit, or set it with the new `SETTINGS_PASSWORD` variable.
 - A layout editor under **Settings → Sections**. Add, rename, reorder, hide and delete sections, and move any card between them, including unRAID, UniFi and the running apps table. Drag cards, or use the arrows and each card's section list. Services in a hidden section aren't checked, and their settings are kept. The layout can also be set as JSON with `DASHBOARD_LAYOUT`.
+- SABnzbd and NZBGet cards, showing download speed, what's left, the queue, the current download and downloads that failed in the last 24 hours.
 - A *Config folder* mapping (`/config`) in the unRAID template and Compose file, where saved settings are kept.
 
 ### Changed
