@@ -9,6 +9,14 @@ let history = { t: 0, data: null };
 const HISTORY_TTL = 5 * 60 * 1000;
 const knownNames = new Map(); // mac -> friendly name
 
+/** Forget the session, history and client names (after the settings change). */
+export function resetUnifi() {
+  session.cookies = {};
+  session.csrf = '';
+  history = { t: 0, data: null };
+  knownNames.clear();
+}
+
 const isClassic = (cfg) => cfg.controller === 'classic';
 const apiBase = (cfg) => (isClassic(cfg) ? cfg.url : `${cfg.url}/proxy/network`);
 

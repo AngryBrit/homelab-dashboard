@@ -341,6 +341,7 @@ function dockerCard(d, s) {
   const head = (summary) => `<div class="apps-head"><div class="svc-id"><span class="svc-icon">${APPS_ICON}</span>
       <span><span class="svc-name">Running apps</span><span class="svc-sub">${esc(hostName)} · refreshes every ${s.refreshSeconds} s</span></span></div>${summary}</div>`;
 
+  if (d.status === 'loading') return `<article class="card">${head('')}<div class="empty-state">Loading…</div></article>`;
   if (d.status === 'offline') {
     return `<article class="card">${head('')}<div class="empty-state">Can't reach Docker: ${esc(d.error)}.<br>
       Mount <code>/var/run/docker.sock</code> into this container (read-only) to see your running apps.</div></article>`;
@@ -398,24 +399,40 @@ function renderHeader(s) {
   $('#updated').textContent = s.updatedAt ? `Updated ${time(s.updatedAt)}` : 'Waiting for first update…';
 }
 
+// Cards go wherever the layout puts them. The unRAID and UniFi cards share a
+// row when they're next to each other, in either order; the chart and the apps
+// table otherwise take a full row.
+function sectionCards(cards, s) {
+  const out = [];
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i];
+    const next = cards[i + 1];
+    const pair = [c, next].map((x) => x?.kind).join();
+    if ((pair === 'system,unifi' || pair === 'unifi,system') && [c, next].every((x) => x.storage || x.history)) {
+      const [unraid, unifi] = c.kind === 'system' ? [c, next] : [next, c];
+      out.push(`<div class="span-all system-row ${c.kind === 'unifi' ? 'unifi-first' : ''}">${c.kind === 'unifi' ? unifiCard(unifi) + unraidCard(unraid, s.docker) : unraidCard(unraid, s.docker) + unifiCard(unifi)}</div>`);
+      i++;
+    } else if (c.kind === 'system') out.push(c.storage ? unraidCard(c, s.docker) : serviceCard(c));
+    else if (c.kind === 'unifi') out.push(c.history ? `<div class="span-all">${unifiCard(c)}</div>` : serviceCard(c));
+    else if (c.kind === 'docker') out.push(`<div class="span-all">${dockerCard(c, s)}</div>`);
+    else out.push(serviceCard(c));
+  }
+  return out.join('');
+}
+
 function render(s) {
   ui.state = s;
   const tableOpen = $('.chart-table')?.open;
   renderHeader(s);
 
-  const sys = [];
-  const { unraid, unifi } = s.system;
-  if (unraid) sys.push(unraid.storage ? unraidCard(unraid, s.docker) : serviceCard(unraid));
-  if (unifi) sys.push(unifi.history ? unifiCard(unifi) : serviceCard(unifi));
-  $('#system-row').innerHTML = sys.join('');
-  $('#system-row').style.gridTemplateColumns = sys.length === 1 ? 'minmax(0, 420px)' : '';
+  $('#sections').innerHTML = s.sections.length
+    ? s.sections
+      .map((sec) => `<section class="dash-section">
+        ${sec.title ? `<h2 class="section-title">${esc(sec.title)}</h2>` : ''}
+        <div class="grid-cards">${sectionCards(sec.cards, s)}</div></section>`)
+      .join('')
+    : '<article class="card empty-state">There’s nothing to show. Show a section or set up a service in <a href="settings#g-layout">Settings</a>.</article>';
 
-  $('#sections').innerHTML = s.sections
-    .map((sec) => `<h2 class="section-title">${esc(sec.title)}</h2>
-      <div class="grid-${sec.id === 'network' ? 'network' : 'media'}">${sec.cards.map(serviceCard).join('')}</div>`)
-    .join('');
-
-  $('#docker').innerHTML = dockerCard(s.docker, s);
   if (tableOpen && $('.chart-table')) $('.chart-table').open = true;
   drawChart();
 }

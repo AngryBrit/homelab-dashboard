@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { timingSafeEqual } from 'node:crypto';
 import { config } from './config.js';
-import { start, snapshot, sources } from './poller.js';
+import { start, snapshot, getSources } from './poller.js';
 import { demoSnapshot } from './demo.js';
+import { handleSettings } from './settings-api.js';
 import { version, revision } from './version.js';
 
 const BUILD = { version, ...(revision && { revision }) };
@@ -20,6 +21,8 @@ const TYPES = {
   '.ico': 'image/x-icon',
   '.json': 'application/json',
 };
+// Pages use relative links, so they're served without a trailing slash.
+const PAGES = { '/': 'index.html', '/settings': 'settings.html' };
 
 // Optional HTTP basic auth for when the dashboard is reachable beyond your LAN.
 const AUTH_USER = process.env.DASHBOARD_USERNAME || '';
@@ -52,9 +55,15 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   if (url.pathname === '/api/state') return send(res, 200, { ...(config.demo ? demoSnapshot(config) : snapshot()), ...BUILD });
+  if (await handleSettings(req, res, url)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
 
-  const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  let rel;
+  try {
+    rel = PAGES[url.pathname] || decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  } catch {
+    return send(res, 400, { error: 'Bad request' });
+  }
   const file = path.resolve(PUBLIC, rel);
   if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, { error: 'Forbidden' });
   try {
@@ -68,9 +77,9 @@ const server = http.createServer(async (req, res) => {
 server.listen(config.port, () => {
   const build = `v${version}${revision ? ` (${revision})` : ''}`;
   console.log(`Dashboard ${build} listening on http://0.0.0.0:${config.port}${config.demo ? ' (demo data)' : ''}`);
-  if (!config.demo) {
-    start();
-    if (sources.length <= 1) console.log('Only unRAID is enabled. Add service variables (see .env.example) to show more cards.');
+  start();
+  if (!config.demo && getSources().length <= 1) {
+    console.log('Only unRAID is enabled. Add your services on the settings page (/settings) or with environment variables.');
   }
 });
 

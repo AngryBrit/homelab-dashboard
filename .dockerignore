@@ -4,3 +4,4 @@
 *.md
 unraid
 node_modules
+config

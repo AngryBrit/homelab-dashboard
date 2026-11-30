@@ -204,7 +204,7 @@ export async function collectUnraid(cfg) {
     }
   }
 
-  if (!cfg.api_key) result.hint = 'Add UNRAID_URL and UNRAID_API_KEY for array, pool and alert details.';
+  if (!cfg.api_key) result.hint = 'Add the unRAID address and API key in Settings for array, pool and alert details.';
   result.status = status;
   result.issues = issues;
   return result;

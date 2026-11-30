@@ -1,5 +1,6 @@
 // Sample data with the same shape as the live snapshot. Run with DEMO=true.
 import { card } from './util.js';
+import { arrange, cardOf, cardsToPoll } from './layout.js';
 
 const GiB = 1024 ** 3;
 const TiB = 1024 ** 4;
@@ -141,9 +142,12 @@ export function demoSnapshot(config) {
     issues: ['plex: update available', 'sonarr: update available'],
   };
 
-  const all = [unraid, unifi, ...media, ...network];
-  const attention = [];
-  for (const x of [...all, docker]) for (const text of x.issues || []) attention.push({ id: x.id, name: x.name, status: x.status, text });
+  // Follow the layout from the settings page, the same way the live snapshot does.
+  const wanted = cardsToPoll(config.layout);
+  const cards = [unraid, unifi, docker, ...media, ...network].filter((c) => wanted.has(cardOf(c.id)));
+  const apps = wanted.has('docker') ? docker : null;
+  const { sections, summary, attention } = arrange(config.layout, cards, apps);
+  const shownCards = new Set(sections.flatMap((s) => s.cards.map((c) => c.id)));
 
   return {
     title: config.title,
@@ -151,17 +155,10 @@ export function demoSnapshot(config) {
     refreshSeconds: config.refreshSeconds,
     generatedAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
-    summary: {
-      online: all.filter((x) => x.status === 'online').length,
-      warning: all.filter((x) => x.status === 'warning').length,
-      offline: all.filter((x) => x.status === 'offline').length,
-    },
+    summary,
     attention,
-    system: { unraid, unifi },
-    sections: [
-      { id: 'media', title: 'Media & apps', cards: media },
-      { id: 'network', title: 'Network & security', cards: network },
-    ],
-    docker,
+    system: Object.fromEntries([unraid, unifi].filter((c) => shownCards.has(c.id)).map((c) => [c.id, c])),
+    sections,
+    docker: apps,
   };
 }

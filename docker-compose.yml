@@ -10,6 +10,9 @@ services:
       - "3000:3000"
     env_file: .env
     volumes:
+      # Settings saved from the settings page (/settings). Keep this, or they're
+      # lost whenever the container is recreated.
+      - ./config:/config
       # Running apps table: container list, CPU, memory and network
       - /var/run/docker.sock:/var/run/docker.sock:ro
       # "Update available" flags, from unRAID's own update checker

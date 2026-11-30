@@ -1,6 +1,6 @@
 # HTTP API
 
-The server answers on port 3000 (or `PORT`). It has two API endpoints and serves the page's static files from `public/`. Responses aren't cached (`Cache-Control: no-store`).
+The server answers on port 3000 (or `PORT`). It serves the dashboard's data, the settings page's API, and the pages' static files from `public/`. Responses aren't cached (`Cache-Control: no-store`).
 
 ## `GET /api/health`
 
@@ -34,14 +34,18 @@ Everything the page shows, in one response. It needs basic auth when `DASHBOARD_
     "unifi": { /* UniFi card, see below; absent when UniFi isn't configured */ }
   },
   "sections": [
+    { "id": "system", "title": "", "cards": [ /* the unRAID and UniFi cards */ ] },
     { "id": "media", "title": "Media & apps", "cards": [ /* cards */ ] },
-    { "id": "network", "title": "Network & security", "cards": [ /* cards */ ] }
+    { "id": "network", "title": "Network & security", "cards": [ /* cards */ ] },
+    { "id": "apps", "title": "", "cards": [ /* the running apps card */ ] }
   ],
   "docker": { /* running apps, or null */ }
 }
 ```
 
-Sections with no cards are left out. A card that hasn't been polled yet has `"status": "loading"` and isn't counted in `summary`.
+`sections` follows the layout from the settings page: the shown sections in order, each with its cards in order. Every kind of card can be in any section, so check each card's `kind` (`system` for unRAID, `unifi`, `docker`, or none for a service card). An empty `title` means the section has no heading. Hidden sections, and sections with no cards set up, are left out.
+
+`system` and `docker` hold the same unRAID, UniFi and running apps data by id, wherever those cards are in the layout. `system` only includes cards that are shown. `docker` can be present when the running apps card isn't shown, because the unRAID card uses it to count app updates. Draw the table from `sections`, not from `docker`. A card that hasn't been polled yet has `"status": "loading"` and isn't counted in `summary`.
 
 ### Cards
 
@@ -101,11 +105,45 @@ Adds `now` (`{ down, up }` in Mbps), `peak` (Mbps), `wan` (`{ up, uptimeSeconds,
 
 The page in `public/` is the main user of `/api/state`, but you can read it from other tools too. Under the [version policy](releasing.md#version-policy), removing or renaming a field is a breaking change and needs a major version. New fields can appear in any release.
 
+## Settings API
+
+These endpoints are used by the settings page. Apart from `status`, `setup` and `login`, they need the session cookie that signing in sets (`hd_settings`), and they answer `401` without it. Requests that change something must send JSON (`Content-Type: application/json`), and are refused with `403` if their `Origin` header names another site. Basic auth, when it's on, applies to these too.
+
+Errors come back as `{ "error": "…" }`, plus `"errors": { "KEY": "…" }` when particular settings are at fault.
+
+| Method and path | Body | What it does |
+|---|---|---|
+| `GET /api/settings/status` | | `{ passwordSet, passwordFromEnv, signedIn }` |
+| `POST /api/settings/setup` | `{ password }` | Choose the admin password (first run only, otherwise `409`). Signs you in. |
+| `POST /api/settings/login` | `{ password }` | Sign in. `401` for a wrong password, `429` after 10 wrong tries from one IP address (for 15 minutes). |
+| `POST /api/settings/logout` | | Sign out. |
+| `POST /api/settings/password` | `{ current, next }` | Change the admin password and sign out every other session. `409` when `SETTINGS_PASSWORD` is set. |
+| `GET /api/settings` | | Every setting, grouped as on the page (see below). |
+| `PUT /api/settings` | `{ values: { KEY: "value" \| null } }` | Save changes. `null` or `""` removes a saved value. Only the keys you send change. Returns the same as `GET`. The pollers restart straight away with the new settings. |
+| `POST /api/settings/test` | `{ group, values }` | Try one group (such as `sonarr`) using saved settings with `values` on top, without saving. Returns `{ results: [{ name, ok, warning, message }] }`. |
+
+`GET /api/settings` returns `{ sections, groups, storage }`. Each group has `id`, `title`, `section` and `fields`. Each field has:
+
+| Field | Meaning |
+|---|---|
+| `key` | The environment variable name, such as `SONARR_URL`. |
+| `type` | `text`, `url`, `secret`, `number`, `bool`, `select`, `list`, `pairs`, `checks`, `dockerhost` or `layout`. |
+| `value` | The value in force. Always `""` for secrets. |
+| `isSet` | For secrets only: whether one is saved. |
+| `locked` | `true` when an environment variable sets it. Saving a locked key returns `400`. |
+| `layout`, `defaultLayout`, `cards` | For `DASHBOARD_LAYOUT` only: the complete layout in force, the default layout, and every card that can be placed (`id`, `title`, `icon`, `home`). Save a layout by sending the whole list as a JSON string. |
+| `label`, `help`, `placeholder`, `required`, `advanced`, `options`, `min`, `max` | How the page shows it. |
+
+`storage` is `{ dir, persistent, writable }`. `persistent` is `false` when the settings are being saved inside the container rather than in a mapped folder.
+
 ## Other responses
 
 | Status | When |
 |---|---|
 | 401 | Basic auth is on and the credentials are missing or wrong. |
+| 400 | The path isn't valid URL encoding. |
 | 403 | The path tries to leave the `public/` folder. |
 | 404 | No such file. |
 | 405 | A method other than `GET` or `HEAD` for a static file. |
+
+`/settings` serves the settings page.

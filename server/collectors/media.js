@@ -8,6 +8,10 @@ const LIBRARY_TTL = 10 * 60 * 1000;
 
 let plexLibrary = { t: 0, counts: null };
 
+export function resetPlex() {
+  plexLibrary = { t: 0, counts: null };
+}
+
 function plexGet(cfg, path) {
   return getJson(join(cfg.url, path), { headers: { 'X-Plex-Token': cfg.token } });
 }

@@ -1,17 +1,37 @@
 # Configuration
 
-Everything is set with environment variables. With Compose they go in `.env` (copy `.env.example`). With the unRAID template they're the fields on the container's settings page. The template shows the common ones; add any others with **Add another Path, Port, Variable, Label or Device → Variable**.
+There are two ways to configure the dashboard, and you can mix them:
+
+- **The settings page.** Select the gear in the dashboard's header, or go to `http://<server>:3000/settings`. Changes apply as soon as you save them, with no restart.
+- **Environment variables.** With Compose they go in `.env` (copy `.env.example`). With the unRAID template they're the fields on the container's edit page. The template shows the common ones; add any others with **Add another Path, Port, Variable, Label or Device → Variable**.
+
+Every setting on this page is listed under its environment variable name. The settings page uses the same names behind the scenes.
+
+## The settings page
+
+**Admin password.** The first time you open the settings page, it asks you to choose an admin password. Until you do, anyone who can reach the dashboard could choose it instead, so do this straight after installing. To avoid that window completely, set `SETTINGS_PASSWORD` before starting the container. The password protects only the settings page: the dashboard itself stays as open as it was (see `DASHBOARD_PASSWORD` below to protect that too).
+
+**Environment variables win.** If an environment variable has a value, the matching setting is locked on the settings page and shows which variable sets it. To manage that setting from the page instead, remove the variable (or clear its value) and restart the container. Blank variables don't lock anything, so unRAID template fields you've left empty are fine.
+
+**Secrets are write-only.** API keys, tokens and passwords are never sent back to your browser. The page shows whether each one is saved, and you can replace or remove it.
+
+**Test connection** tries a service with what's on the screen, including changes you haven't saved yet, and shows what it found or why it failed.
+
+**Where settings are kept.** Saved settings go in `settings.json` in the config folder: `/config` in the container. Map that to a folder on your server, such as `/mnt/user/appdata/homelab-dashboard`, or your settings are lost whenever the container is updated. The settings page warns you if the folder isn't mapped. The file holds your API keys in plain text, readable only by its owner, so treat the folder like any other appdata containing credentials. The admin password is stored as a salted scrypt hash.
+
+Some settings can only be set with environment variables, because they need a restart or because they protect the dashboard itself: `PORT`, `TZ`, `DEBUG`, `DASHBOARD_USERNAME`, `DASHBOARD_PASSWORD`, `SETTINGS_PASSWORD`, `CONFIG_DIR`, `HOST_PROC` and `DOCKER_UPDATE_STATUS_FILE`.
 
 ## How values are read
 
-- **Services turn themselves on.** A card appears once its required variables have values, and stays hidden while they're blank. The unRAID card is the exception: it's always shown.
+- **Services turn themselves on.** A card appears once its required settings have values, and stays hidden while they're blank. The unRAID card is the exception: it's shown whenever the *System* section is (see [Sections](#sections)).
+- **Blank means default.** A blank environment variable is treated as unset, so the setting falls back to the settings page or its default.
 - **Leading and trailing spaces are trimmed.** A trailing `/` on a URL is removed.
 - **True or false** settings accept `1`, `true`, `yes` or `on` (in any case) as true. Anything else, or blank, is false.
 - **Lists** (`DOCKER_HIDE`, `STORAGE_PATHS`) are separated by commas. `HTTP_CHECKS` uses semicolons, because its entries contain other punctuation.
 - **Use LAN addresses** such as `http://192.168.1.10:8989`. A container's name only resolves when both containers are on the same custom Docker network, and the default bridge network isn't one.
-- **Watch the sample values.** `.env.example` comes with sample values for `UNRAID_URL`, `UNIFI_URL`, `PLEX_URL` and `HTTP_CHECKS`. `UNIFI_URL` and `HTTP_CHECKS` switch their cards on by themselves, so clear them if you don't use UniFi or that check.
+- **Only fill in what you mean to lock.** `.env.example` and the unRAID template leave every setting blank, so the settings page can manage all of them. Fill in a variable only if you want that setting fixed.
 
-Changes take effect when the container restarts.
+Changes to environment variables take effect when the container restarts. Changes on the settings page take effect when you save.
 
 ## General
 
@@ -22,9 +42,44 @@ Changes take effect when the container restarts.
 | `TZ` | container default (UTC) | The server's time zone. It affects date labels worked out on the server, such as Sonarr's *today* and *tomorrow*. The clock in the header uses the browser's time zone. |
 | `DEMO` | `false` | Show sample data instead of polling anything. Running with `--demo` does the same. |
 | `DASHBOARD_USERNAME` | blank | Username for HTTP basic auth. |
-| `DASHBOARD_PASSWORD` | blank | Setting a password turns basic auth on. The username can be blank. `/api/health` is never protected. |
+| `DASHBOARD_PASSWORD` | blank | Setting a password turns basic auth on for the whole dashboard, including the settings page. The username can be blank. `/api/health` is never protected. |
+| `SETTINGS_PASSWORD` | blank | The settings page's admin password. When set, it replaces any password chosen on the page, and it can only be changed here. |
+| `CONFIG_DIR` | `/config` in the image, `./config` otherwise | Where `settings.json` is kept. |
 | `PORT` | `3000` | The port the server listens on inside the container. Change the published port mapping rather than this. |
 | `DEBUG` | unset | Log full stack traces for failing services. **Any** value turns it on, including `0` and `false`, so remove it to turn it off. |
+
+`DEMO` also turns on when the server is started with `--demo`, and in that case it can't be turned off from the settings page.
+
+## Sections
+
+The dashboard is made of sections, each with a heading and its cards. Arrange them under **Settings → Dashboard → Sections**:
+
+- **Add, rename, reorder and delete sections.** Leave a name blank to show the cards without a heading. Deleting a section moves its cards to the section above it (or below, for the first one), so nothing is lost. There's always at least one section, and at most 20.
+- **Move cards** by dragging them by the handle, icon or name, with the up and down arrows (which carry on into the next section at the ends), or by picking a section from the card's list. The arrows and list work with a keyboard and on touch screens.
+- **Show or hide a section** with its switch. Services in a hidden section aren't checked, and don't count towards the totals or the *Needs attention* panel. Their settings are kept, so showing the section again brings its cards straight back. A good way to park a single card is a hidden section of its own.
+- **Reset to the default layout** puts everything back as it was installed.
+
+Every card can be placed, including unRAID, UniFi and the running apps table. All HTTP checks move together as one card. Cards for services that aren't set up are listed too, dimmed, so you can place them in advance. They appear on the dashboard once they're set up.
+
+The running apps table takes a whole row, and so does the UniFi chart, unless unRAID is right next to it, in which case they share a row as in the default layout. While the unRAID card is shown, Docker is still checked even if the running apps table is hidden, because the unRAID card counts app updates from it.
+
+On the settings page, a service that's set up but in a hidden section shows *Section hidden* instead of *On the dashboard*. **Test connection** still works for it.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `DASHBOARD_LAYOUT` | blank (the default layout) | The layout as JSON. It's much easier to use the settings page. Setting this locks the editor there. |
+
+The JSON is a list of sections. `id` is lower-case letters, numbers and hyphens. `cards` takes the ids `unraid`, `unifi`, `docker`, `plex`, `jellyfin`, `sonarr`, `radarr`, `prowlarr`, `seerr`, `bazarr`, `maintainerr`, `deluge`, `qbittorrent`, `spotify`, `steam`, `authentik`, `cloudflared` and `checks`. Cards you leave out are added to their usual section, or to the last section. For example:
+
+```json
+[
+  { "id": "system", "title": "", "show": true, "cards": ["unraid", "unifi"] },
+  { "id": "watch", "title": "Watching", "show": true, "cards": ["plex", "seerr", "sonarr", "radarr"] },
+  { "id": "parked", "title": "Parked", "show": false, "cards": ["steam", "spotify"] }
+]
+```
+
+If the JSON in `DASHBOARD_LAYOUT` isn't valid, the dashboard logs why and uses the default layout.
 
 ## Links
 
@@ -53,7 +108,7 @@ HTTP checks link to the URL they check.
 | Variable | Default | What it does |
 |---|---|---|
 | `DOCKER_HOST` | `unix:///var/run/docker.sock` | The Docker Engine API. Use `tcp://<host>:2375` for a docker-socket-proxy. |
-| `DOCKER_HIDE` | blank (`homelab-dashboard` in the examples) | Container names to leave out of the table, separated by commas. Not case-sensitive. |
+| `DOCKER_HIDE` | `homelab-dashboard` | Container names to leave out of the table, separated by commas. Not case-sensitive. The default hides the dashboard's own container. |
 | `DOCKER_SHOW_STOPPED` | `false` | Also list stopped containers. |
 | `DOCKER_DISABLED` | `false` | Turn off the Docker integration completely. |
 | `DOCKER_UPDATE_STATUS_FILE` | `/host/unraid-update-status.json` | Where unRAID's update status file is mounted in the container. |

@@ -17,7 +17,7 @@ Polling 6 sources: unraid, unifi, docker, plex, sonarr, radarr
 
 After that it logs one line each time a service fails, such as `[sonarr] Connection refused (192.168.1.10:8989)`. Set `DEBUG=1` to log the full stack trace instead. Remove the variable to turn it off again, because any value turns it on.
 
-If a service is missing from the *Polling* line, one of its required variables is blank. See [Configuration](configuration.md).
+If a service is missing from the *Polling* line, one of its required settings is blank, or its section is hidden. See [Configuration](configuration.md). The line is logged again, with `Settings saved: …`, whenever someone saves the settings page.
 
 ## Messages on a card
 
@@ -37,7 +37,7 @@ If a service is missing from the *Polling* line, one of its required variables i
 
 ## Specific services
 
-**unRAID shows *Add UNRAID_URL and UNRAID_API_KEY…*.** It's working from `/proc` and mounted shares only. Add an API key for array, pool, disk and alert details.
+**unRAID shows *Add the unRAID address and API key in Settings…*.** It's working from `/proc` and mounted shares only. Add an API key for array, pool, disk and alert details.
 
 **unRAID shows no storage.** Without an API key, mount `/mnt/user` to `/host/mnt/user` (and pools under `/host/mnt/`), or set `STORAGE_PATHS`.
 
@@ -47,7 +47,7 @@ If a service is missing from the *Polling* line, one of its required variables i
 
 **App updates say *Docker not connected*.** The Docker integration is failing. See *Socket not found* and *Permission denied* above.
 
-**UniFi says *Set UNIFI_API_KEY or UNIFI_USERNAME and UNIFI_PASSWORD*.** `UNIFI_URL` is set but there are no credentials. Add some, or clear `UNIFI_URL` to hide the card.
+**UniFi says *Set UNIFI_API_KEY or UNIFI_USERNAME and UNIFI_PASSWORD*.** The UniFi address is set but there are no credentials. Add an API key or a username and password, or clear the address to hide the card.
 
 **UniFi returns 404.** Check `UNIFI_CONTROLLER`: `unifios` for a UDM, UDR or Cloud Gateway, `classic` for a self-hosted controller. Check `UNIFI_SITE` too.
 
@@ -71,12 +71,34 @@ If a service is missing from the *Polling* line, one of its required variables i
 
 **HTTP check uptime is 100% after an outage.** Uptime is kept in memory and starts again when the container restarts.
 
+## The settings page
+
+**I've forgotten the admin password.** Stop the container, open `settings.json` in your config folder (for example `/mnt/user/appdata/homelab-dashboard/settings.json`), delete the `"admin": { … }` section, and start the container again. The next visit to the settings page asks you to choose a new password, and your other settings are kept. If you set the password with `SETTINGS_PASSWORD`, change the variable instead.
+
+**It says *Too many wrong passwords*.** After 10 wrong passwords from one IP address, sign-in is blocked from there for 15 minutes. Restarting the container clears it.
+
+**A setting is greyed out with a padlock.** An environment variable sets it, and environment variables win. Remove that variable from the unRAID template or `.env` (or clear its value), then restart the container.
+
+**It warns that settings will be lost when the container is updated.** `/config` isn't mapped to a folder on the host, so settings are being saved inside the container. Add a path mapping from a folder such as `/mnt/user/appdata/homelab-dashboard` to `/config`, then save your settings again.
+
+**It says settings can't be saved.** The container can't write to its config folder. Check the folder exists and its permissions allow the container's user (root, by default) to write to it.
+
+**I saved a setting but the card hasn't changed.** The card updates on that service's next check, which is straight away for most services. Check the card's message, then use **Test connection** on the settings page to see what the service answers.
+
+**A service says *Section hidden*.** It's set up, but the section it's in is switched off under **Sections**, so it isn't checked or shown. Show that section, or move the card to one that's shown.
+
+**The layout editor is locked.** `DASHBOARD_LAYOUT` is set as an environment variable. Clear it and restart the container to arrange sections on the page.
+
+**The log says *DASHBOARD_LAYOUT ignored*.** The JSON in that variable isn't valid, so the default layout is used. The log line says what's wrong. See [Configuration](configuration.md#sections) for the format.
+
+**Test connection works, but the card is offline.** Make sure you selected **Save changes**. Tests use what's on the screen, but the dashboard only uses saved settings.
+
 ## The page itself
 
 **The header says *Connection lost · retrying*.** The browser can't reach the dashboard's server. The page keeps the last data and retries every 15 seconds.
 
 **The browser keeps asking for a password.** `DASHBOARD_PASSWORD` is set. Use `DASHBOARD_USERNAME` and that password. If the username is blank, leave it blank at the prompt.
 
-**The page shows *Demo data*.** `DEMO` is set to true, or the server was started with `--demo`.
+**The page shows *Demo data*.** Demo mode is on in Settings, `DEMO` is set to true, or the server was started with `--demo`.
 
 **Which version is running?** It's under the date in the page header. You can also open `/api/health`.

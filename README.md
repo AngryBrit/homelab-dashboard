@@ -2,7 +2,7 @@
 
 A single-page dashboard for an unRAID server. It shows array and pool usage, CPU, memory, alerts and app updates from unRAID, WAN traffic and top clients from UniFi, your media and download apps, network services, and a live table of running containers.
 
-It's a small Node.js app with no npm dependencies. The server polls each service every 30 seconds, and the page polls the server. Any service you don't configure is simply hidden.
+It's a small Node.js app with no npm dependencies. The server polls each service every 30 seconds, and the page polls the server. You set services up on its settings page, with a *Test connection* button for each one, or with environment variables. Any service you don't set up is simply hidden.
 
 **Current version:** see [CHANGELOG.md](CHANGELOG.md). The running version shows under the date in the page header.
 
@@ -15,11 +15,11 @@ node server/index.js --demo      # needs Node 20+
 
 ## Install on unRAID
 
-**Quickest:** copy this folder to `/mnt/user/appdata/homelab-dashboard-src/`, copy `.env.example` to `.env` and fill it in, then run `docker compose up -d --build` in that folder.
+**Quickest:** copy this folder to `/mnt/user/appdata/homelab-dashboard-src/`, copy `.env.example` to `.env`, then run `docker compose up -d --build` in that folder.
 
-**Or use the published image** `ghcr.io/angrybrit/homelab-dashboard:latest` with the template in `unraid/homelab-dashboard.xml`.
+**Or use the published image** `ghcr.io/angrybrit/homelab-dashboard:latest` with the template in `unraid/homelab-dashboard.xml`. Keep the *Config folder* mapping, which is where your settings are saved.
 
-Then open `http://<unraid-ip>:3000`. The [installation guide](docs/installation.md) covers both routes step by step, plus image tags, updating and security.
+Then open `http://<unraid-ip>:3000`, select the gear in the header, choose an admin password and add your services. The [installation guide](docs/installation.md) covers both routes step by step, plus image tags, updating and security.
 
 ## What it supports
 
@@ -36,7 +36,7 @@ Then open `http://<unraid-ip>:3000`. The [installation guide](docs/installation.
 ## Documentation
 
 - [Installation](docs/installation.md): Compose, the unRAID template, image tags, updates and security
-- [Configuration](docs/configuration.md): every environment variable and volume
+- [Configuration](docs/configuration.md): the settings page, and every environment variable and volume
 - [Integrations](docs/integrations.md): what each card shows and which API calls it makes
 - [Troubleshooting](docs/troubleshooting.md): what the error messages mean
 - [HTTP API](docs/api.md): `/api/health` and `/api/state`
@@ -50,5 +50,6 @@ Releases follow [semantic versioning](https://semver.org/). Each release is tagg
 ## Good to know
 
 - **The Docker socket is effectively root on the host.** If that worries you, use a [docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) (see [installation](docs/installation.md#keep-it-secure)).
+- **Choose the settings password as soon as you install it**, or set `SETTINGS_PASSWORD`. Until then, anyone who can reach the dashboard could choose it.
 - **Don't expose it to the internet without a sign-in in front of it.** Use Authentik or Cloudflare Access, or at least set `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`.
 - **Something not showing?** `docker logs homelab-dashboard` shows one line for each failing service, and [troubleshooting](docs/troubleshooting.md) explains what they mean.

@@ -1,50 +1,71 @@
 // Runs every enabled collector on its own timer and keeps the latest result,
-// so the browser always gets an instant answer from /api/state.
+// so the browser always gets an instant answer from /api/state. Saving the
+// settings page calls start() again, which rebuilds the list and restarts the timers.
 import { config } from './config.js';
 import { card } from './util.js';
+import { arrange, cardOf, cardsToPoll } from './layout.js';
 import { collectUnraid } from './collectors/unraid.js';
 import { collectDocker } from './collectors/docker.js';
-import { collectUnifi } from './collectors/unifi.js';
-import { collectPlex, collectJellyfin } from './collectors/media.js';
+import { collectUnifi, resetUnifi } from './collectors/unifi.js';
+import { collectPlex, collectJellyfin, resetPlex } from './collectors/media.js';
 import { collectSonarr, collectRadarr, collectProwlarr, collectSeerr } from './collectors/arr.js';
-import { collectDeluge, collectQbittorrent } from './collectors/torrents.js';
+import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from './collectors/torrents.js';
 import { collectBazarr, collectMaintainerr } from './collectors/media-tools.js';
 import { collectSpotify, collectSteam } from './collectors/personal.js';
-import { collectAuthentik, collectCloudflared, collectCheck } from './collectors/network.js';
+import { collectAuthentik, collectCloudflared, collectCheck, resetCloudflared, resetChecks } from './collectors/network.js';
 
 const COLLECTOR_TIMEOUT = 25_000;
 
-function source(id, section, enabled, run, meta, intervalSeconds = config.refreshSeconds) {
-  return { id, section, enabled, run, meta: { id, ...meta }, interval: intervalSeconds * 1000 };
+function buildSources(c) {
+  const source = (id, enabled, run, meta, intervalSeconds = c.refreshSeconds) =>
+    ({ id, enabled, run, meta: { id, ...meta }, interval: intervalSeconds * 1000 });
+
+  return [
+    source('unraid', c.unraid.enabled, () => collectUnraid(c.unraid), { name: c.unraid.name, subtitle: 'Storage', icon: 'unraid', url: c.unraid.link, kind: 'system' }),
+    source('unifi', c.unifi.enabled, () => collectUnifi(c.unifi), { name: 'UniFi', subtitle: 'Network', icon: 'unifi', url: c.unifi.link, kind: 'unifi' }),
+    source('docker', c.docker.enabled, () => collectDocker(c.docker), { name: 'Running apps', icon: 'docker', kind: 'docker' }),
+
+    source('plex', c.plex.enabled, () => collectPlex(c.plex), { name: 'Plex', subtitle: 'Media server', icon: 'plex', url: c.plex.link }),
+    source('deluge', c.deluge.enabled, () => collectDeluge(c.deluge), { name: 'Deluge', subtitle: 'Torrents', icon: 'deluge', url: c.deluge.link }),
+    source('sonarr', c.sonarr.enabled, () => collectSonarr(c.sonarr), { name: 'Sonarr', subtitle: 'TV', icon: 'sonarr', url: c.sonarr.link }),
+    source('spotify', c.spotify.enabled, () => collectSpotify(c.spotify), { name: 'Spotify', subtitle: 'Listening stats', icon: 'spotify', url: c.spotify.link }, 120),
+    source('steam', c.steam.enabled, () => collectSteam(c.steam), { name: 'Steam', subtitle: 'Steam', icon: 'steam', url: c.steam.link }, 60),
+    source('radarr', c.radarr.enabled, () => collectRadarr(c.radarr), { name: 'Radarr', subtitle: 'Movies', icon: 'radarr', url: c.radarr.link }),
+    source('bazarr', c.bazarr.enabled, () => collectBazarr(c.bazarr), { name: 'Bazarr', subtitle: 'Subtitles', icon: 'bazarr', url: c.bazarr.link }),
+    source('prowlarr', c.prowlarr.enabled, () => collectProwlarr(c.prowlarr), { name: 'Prowlarr', subtitle: 'Indexers', icon: 'prowlarr', url: c.prowlarr.link }),
+    source('seerr', c.seerr.enabled, () => collectSeerr(c.seerr), { name: c.seerr.name, subtitle: 'Requests', icon: 'jellyseerr', url: c.seerr.link }),
+    source('maintainerr', c.maintainerr.enabled, () => collectMaintainerr(c.maintainerr), { name: 'Maintainerr', subtitle: 'Clean-up', icon: 'maintainerr', url: c.maintainerr.link }, 120),
+    source('jellyfin', c.jellyfin.enabled, () => collectJellyfin(c.jellyfin), { name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin', url: c.jellyfin.link }),
+    source('qbittorrent', c.qbittorrent.enabled, () => collectQbittorrent(c.qbittorrent), { name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent', url: c.qbittorrent.link }),
+
+    source('authentik', c.authentik.enabled, () => collectAuthentik(c.authentik), { name: 'Authentik', subtitle: 'SSO', icon: 'authentik', url: c.authentik.link }),
+    source('cloudflared', c.cloudflared.enabled, () => collectCloudflared(c.cloudflared), { name: 'Cloudflare', subtitle: 'Tunnel', icon: 'cloudflare', url: c.cloudflared.link }),
+    ...c.checks.map((chk) =>
+      source(chk.id, true, () => collectCheck(chk), { name: chk.name, subtitle: 'HTTP check', icon: chk.icon, url: chk.url }),
+    ),
+  ].filter((s) => s.enabled);
 }
 
-const c = config;
-export const sources = [
-  source('unraid', 'system', c.unraid.enabled, () => collectUnraid(c.unraid), { name: c.unraid.name, subtitle: 'Storage', icon: 'unraid', url: c.unraid.link, kind: 'system' }),
-  source('unifi', 'system', c.unifi.enabled, () => collectUnifi(c.unifi), { name: 'UniFi', subtitle: 'Network', icon: 'unifi', url: c.unifi.link, kind: 'unifi' }),
-  source('docker', 'apps', c.docker.enabled, () => collectDocker(c.docker), { name: 'Running apps', icon: 'docker', kind: 'docker' }),
+// Collectors that keep sessions or history between polls. Their state is
+// cleared when their settings change, so nothing carries over to a new server.
+const RESETS = {
+  unifi: resetUnifi,
+  plex: resetPlex,
+  deluge: resetDeluge,
+  qbittorrent: resetQbittorrent,
+  cloudflared: resetCloudflared,
+  checks: resetChecks,
+};
 
-  source('plex', 'media', c.plex.enabled, () => collectPlex(c.plex), { name: 'Plex', subtitle: 'Media server', icon: 'plex', url: c.plex.link }),
-  source('deluge', 'media', c.deluge.enabled, () => collectDeluge(c.deluge), { name: 'Deluge', subtitle: 'Torrents', icon: 'deluge', url: c.deluge.link }),
-  source('sonarr', 'media', c.sonarr.enabled, () => collectSonarr(c.sonarr), { name: 'Sonarr', subtitle: 'TV', icon: 'sonarr', url: c.sonarr.link }),
-  source('spotify', 'media', c.spotify.enabled, () => collectSpotify(c.spotify), { name: 'Spotify', subtitle: 'Listening stats', icon: 'spotify', url: c.spotify.link }, 120),
-  source('steam', 'media', c.steam.enabled, () => collectSteam(c.steam), { name: 'Steam', subtitle: 'Steam', icon: 'steam', url: c.steam.link }, 60),
-  source('radarr', 'media', c.radarr.enabled, () => collectRadarr(c.radarr), { name: 'Radarr', subtitle: 'Movies', icon: 'radarr', url: c.radarr.link }),
-  source('bazarr', 'media', c.bazarr.enabled, () => collectBazarr(c.bazarr), { name: 'Bazarr', subtitle: 'Subtitles', icon: 'bazarr', url: c.bazarr.link }),
-  source('prowlarr', 'media', c.prowlarr.enabled, () => collectProwlarr(c.prowlarr), { name: 'Prowlarr', subtitle: 'Indexers', icon: 'prowlarr', url: c.prowlarr.link }),
-  source('seerr', 'media', c.seerr.enabled, () => collectSeerr(c.seerr), { name: c.seerr.name, subtitle: 'Requests', icon: 'jellyseerr', url: c.seerr.link }),
-  source('maintainerr', 'media', c.maintainerr.enabled, () => collectMaintainerr(c.maintainerr), { name: 'Maintainerr', subtitle: 'Clean-up', icon: 'maintainerr', url: c.maintainerr.link }, 120),
-  source('jellyfin', 'media', c.jellyfin.enabled, () => collectJellyfin(c.jellyfin), { name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin', url: c.jellyfin.link }),
-  source('qbittorrent', 'media', c.qbittorrent.enabled, () => collectQbittorrent(c.qbittorrent), { name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent', url: c.qbittorrent.link }),
+export function resetState(groupIds) {
+  for (const id of groupIds) RESETS[id]?.();
+}
 
-  source('authentik', 'network', c.authentik.enabled, () => collectAuthentik(c.authentik), { name: 'Authentik', subtitle: 'SSO', icon: 'authentik', url: c.authentik.link }),
-  source('cloudflared', 'network', c.cloudflared.enabled, () => collectCloudflared(c.cloudflared), { name: 'Cloudflare', subtitle: 'Tunnel', icon: 'cloudflare', url: c.cloudflared.link }),
-  ...c.checks.map((chk) =>
-    source(chk.id, 'network', true, () => collectCheck(chk), { name: chk.name, subtitle: 'HTTP check', icon: chk.icon, url: chk.url }),
-  ),
-].filter((s) => s.enabled);
-
+let sources = [];
+let generation = 0; // bumped on every start(), so timers from before a restart stop
 const results = new Map(); // id -> { data, updatedAt, ms }
+
+export const getSources = () => sources;
 
 function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`No answer within ${ms / 1000} s`)), ms))]);
@@ -62,45 +83,72 @@ function offlineCard(meta, err) {
   });
 }
 
-async function runOnce(src) {
-  const started = Date.now();
-  let data;
+async function collect(src) {
   try {
-    data = await withTimeout(src.run(), COLLECTOR_TIMEOUT);
+    return { data: await withTimeout(src.run(), COLLECTOR_TIMEOUT), err: null };
   } catch (err) {
-    data = offlineCard(src.meta, err);
+    return { data: offlineCard(src.meta, err), err };
+  }
+}
+
+async function runOnce(src, gen) {
+  const started = Date.now();
+  const { data, err } = await collect(src);
+  if (gen !== generation) return; // settings changed while this was running
+  if (err) {
     if (process.env.DEBUG) console.error(`[${src.id}]`, err);
     else console.warn(`[${src.id}] ${err.message}`);
   }
   results.set(src.id, { data, updatedAt: new Date().toISOString(), ms: Date.now() - started });
 }
 
+/** (Re)build the sources from the current config and start polling them. */
 export function start() {
+  const gen = ++generation;
+  const wanted = cardsToPoll(config.layout);
+  sources = buildSources(config).filter((s) => wanted.has(cardOf(s.id)));
+  for (const id of results.keys()) if (!sources.some((s) => s.id === id)) results.delete(id);
+  if (config.demo) return;
+
   for (const src of sources) {
     const loop = async () => {
-      await runOnce(src);
-      setTimeout(loop, src.interval).unref?.();
+      if (gen !== generation) return;
+      await runOnce(src, gen);
+      if (gen === generation) setTimeout(loop, src.interval).unref?.();
     };
     loop();
   }
-  console.log(`Polling ${sources.length} sources: ${sources.map((s) => s.id).join(', ')}`);
+  console.log(sources.length
+    ? `Polling ${sources.length} sources: ${sources.map((s) => s.id).join(', ')}`
+    : 'Polling nothing: no services are set up in the sections shown');
+}
+
+/**
+ * Run one settings group's collector(s) once against a candidate config,
+ * without touching the live results. Returns null if the group isn't set up.
+ */
+export async function testGroup(candidate, groupId) {
+  // Test checks under their own ids, so they don't add to the live uptime history.
+  const c = { ...candidate, checks: candidate.checks.map((chk) => ({ ...chk, id: `test-${chk.id}` })) };
+  const all = buildSources(c);
+  const picked = groupId === 'checks' ? all.filter((s) => s.id.startsWith('test-check-')) : all.filter((s) => s.id === groupId);
+  if (!picked.length) return null;
+  try {
+    return await Promise.all(picked.map(async (s) => (await collect(s)).data));
+  } finally {
+    // A test may have signed in to a different server, so drop cached sessions
+    // and library counts. The live card signs in again on its next poll.
+    if (['unifi', 'plex', 'deluge', 'qbittorrent'].includes(groupId)) resetState([groupId]);
+    if (groupId === 'checks') resetChecks('test-');
+  }
 }
 
 export function snapshot() {
   const get = (id) => results.get(id)?.data;
-  const bySection = (section) =>
-    sources.filter((s) => s.section === section).map((s) => get(s.id) || { ...s.meta, status: 'loading', stats: [], issues: [] });
-
-  const system = bySection('system');
-  const media = bySection('media');
-  const network = bySection('network');
-  const docker = get('docker') || null;
-
-  const counted = [...system, ...media, ...network].filter((x) => x.status !== 'loading');
-  const attention = [];
-  for (const x of [...counted, ...(docker ? [docker] : [])]) {
-    for (const text of x.issues || []) attention.push({ id: x.id, name: x.name, status: x.status, text });
-  }
+  const cards = sources.map((s) => get(s.id) || { ...s.meta, status: 'loading', stats: [], issues: [] });
+  const docker = sources.some((s) => s.id === 'docker') ? get('docker') || null : null;
+  const { sections, summary, attention } = arrange(config.layout, cards, docker);
+  const shownCards = new Set(sections.flatMap((s) => s.cards.map((c) => c.id)));
   const updated = [...results.values()].map((r) => r.updatedAt).sort().pop();
 
   return {
@@ -109,17 +157,11 @@ export function snapshot() {
     refreshSeconds: config.refreshSeconds,
     generatedAt: new Date().toISOString(),
     updatedAt: updated || null,
-    summary: {
-      online: counted.filter((x) => x.status === 'online').length,
-      warning: counted.filter((x) => x.status === 'warning').length,
-      offline: counted.filter((x) => x.status === 'offline').length,
-    },
+    summary,
     attention,
-    system: Object.fromEntries(system.map((x) => [x.id, x])),
-    sections: [
-      { id: 'media', title: 'Media & apps', cards: media },
-      { id: 'network', title: 'Network & security', cards: network },
-    ].filter((s) => s.cards.length),
+    // unRAID and UniFi again by id, wherever they are in the layout.
+    system: Object.fromEntries(cards.filter((c) => ['unraid', 'unifi'].includes(c.id) && shownCards.has(c.id)).map((c) => [c.id, c])),
+    sections,
     docker,
   };
 }

@@ -43,6 +43,10 @@ export async function collectAuthentik(cfg) {
 
 const cfSamples = [];
 
+export function resetCloudflared() {
+  cfSamples.length = 0;
+}
+
 function metric(text, name) {
   let total = null;
   const re = new RegExp(`^${name}(\\{[^}]*\\})?\\s+([0-9.eE+-]+)`, 'gm');
@@ -89,6 +93,11 @@ export async function collectCloudflared(cfg) {
 // ---------- HTTP checks ----------
 
 const checkHistory = new Map(); // id -> [{ t, up }]
+
+/** Forget uptime history, for every check or only ids starting with `prefix`. */
+export function resetChecks(prefix = '') {
+  for (const id of [...checkHistory.keys()]) if (id.startsWith(prefix)) checkHistory.delete(id);
+}
 
 export async function collectCheck(check) {
   const started = performance.now();

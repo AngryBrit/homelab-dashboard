@@ -6,6 +6,7 @@ ARG REVISION=""
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
+    CONFIG_DIR=/config \
     APP_REVISION=$REVISION
 
 LABEL org.opencontainers.image.title="homelab-dashboard" \
@@ -16,6 +17,9 @@ LABEL org.opencontainers.image.title="homelab-dashboard" \
 COPY package.json ./
 COPY server ./server
 COPY public ./public
+
+# Settings saved from the settings page. Map this to a folder on the host to keep them.
+RUN mkdir -p /config
 
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \

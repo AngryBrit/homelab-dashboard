@@ -52,6 +52,7 @@
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
@@ -204,14 +205,17 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .avatar { width: 38px; height: 38px; border-radius: 10px; }
 
 /* ---------- Sections ---------- */
-.section-title { font-size: 19px; color: var(--accent); margin: 30px 0 12px; }
-.grid-media { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
-.grid-network { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-@media (max-width: 400px) { .grid-network, .grid-media { grid-template-columns: minmax(0, 1fr); } }
+.dash-section + .dash-section { margin-top: 30px; }
+.section-title { font-size: 19px; color: var(--accent); margin: 0 0 12px; overflow-wrap: anywhere; }
+.grid-cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
+@media (max-width: 400px) { .grid-cards { grid-template-columns: minmax(0, 1fr); } }
+/* The UniFi chart, the apps table, and unRAID with UniFi beside it take a whole row. */
+.span-all { grid-column: 1 / -1; min-width: 0; }
 
 /* ---------- System row: unRAID + UniFi ---------- */
 .system-row { display: grid; gap: var(--gap); grid-template-columns: minmax(280px, 330px) minmax(0, 1fr); }
-@media (max-width: 1100px) { .system-row { grid-template-columns: minmax(0, 1fr); } }
+.system-row.unifi-first { grid-template-columns: minmax(0, 1fr) minmax(280px, 330px); }
+@media (max-width: 1100px) { .system-row, .system-row.unifi-first { grid-template-columns: minmax(0, 1fr); } }
 
 .hero-num { font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; margin: 4px 0 8px; }
 .hero-num small { font-size: 34px; }
@@ -297,7 +301,6 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .tooltip i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
 /* ---------- Running apps ---------- */
-#docker .card { margin-top: 30px; }
 .apps-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .apps-head .svc-icon { background: var(--accent); }
 .apps-head .svc-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--on-accent); stroke-width: 2; }
@@ -320,6 +323,7 @@ table.apps td:last-child { border-radius: 0 10px 10px 0; }
 .ok-text { color: var(--muted); font-size: 13.5px; }
 
 .empty-state { padding: 18px; color: var(--muted); font-size: 14px; }
+.empty-state a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .empty-state code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

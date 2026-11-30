@@ -21,24 +21,30 @@ docker run --rm -p 3000:3000 -e DEMO=true homelab-dashboard
 ## How it fits together
 
 ```
-server/index.js        HTTP server: /api/health, /api/state and the static files
-server/config.js       Reads every environment variable into one config object
+server/index.js        HTTP server: /api/health, /api/state, /settings and the static files
+server/config.js       Builds one config object from environment variables and saved settings
+server/store.js        Reads and writes <CONFIG_DIR>/settings.json
+server/settings-schema.js  Every setting the settings page shows, grouped as on the page
+server/settings-api.js /api/settings/*: admin password, sessions, saving and testing
+server/layout.js       Sections and the cards in them: the default, checking and arranging
 server/poller.js       The list of sources, one timer each, and the snapshot
 server/collectors/     One file per area, one collect…() function per service
 server/http.js         Small HTTP client (self-signed TLS, unix sockets, cookies)
 server/util.js         The card shape and formatting helpers
 server/version.js      The version from package.json and the build's commit
 server/demo.js         Sample data in the same shape as a live snapshot
-public/                The page: index.html, styles.css, app.js
+public/                The dashboard (index.html, app.js) and settings page (settings.html,
+                       settings.js, settings.css), sharing styles.css
 unraid/                unRAID container template
 scripts/release.js     Cuts a release (see releasing.md)
 ```
 
-1. At startup, `config.js` reads the environment. A service is enabled when all its required variables have values.
-2. `poller.js` builds the list of enabled sources and starts a timer for each. Each run calls the source's collector with a 25-second limit and keeps the result in memory.
+1. At startup, `config.js` builds the config. For each setting it uses the environment variable if it has a value, otherwise the value saved in `settings.json`, otherwise the default. A service is enabled when all its required settings have values.
+2. `poller.js` builds the list of enabled sources, leaves out any in a hidden section (see `layout.js`), and starts a timer for each. Each run calls the source's collector with a 25-second limit and keeps the result in memory.
 3. When a collector throws, the poller replaces its result with an offline card that carries the error message. Collectors don't need to catch their own failures.
 4. `GET /api/state` builds a snapshot from the latest results, so it never waits on a service.
 5. `public/app.js` fetches `/api/state` every 15 seconds and redraws the page from it.
+6. When the settings page saves, `settings-api.js` validates the changes against `settings-schema.js`, writes `settings.json`, rebuilds the config in place (`reloadConfig()`), clears any cached sessions for the services that changed (`resetState()`), and calls `start()` again. Timers from before the restart see that a newer generation has started and stop.
 
 ## Add an integration
 
@@ -97,9 +103,26 @@ source('foo', 'media', c.foo.enabled, () => collectFoo(c.foo), { name: 'Foo', su
 
 The section is `media` or `network`. The last object is used for the card while it's loading or offline. Pass a number of seconds as a final argument to poll on a different interval from `REFRESH_SECONDS`.
 
-**4. Add sample data** to `server/demo.js`, so the card shows up in demo mode.
+**4. Add it to the settings page** in `server/settings-schema.js`. The group's `id` must match the source id from step 3, so **Test connection** finds it:
 
-**5. Document it.** Add the variables to `.env.example` and `unraid/homelab-dashboard.xml` (mask secrets with `Mask="true"`), then update [configuration.md](configuration.md), [integrations.md](integrations.md), the list in the main README, and the *Unreleased* section of [CHANGELOG.md](../CHANGELOG.md).
+```js
+{
+  id: 'foo', section: 'media', title: 'Foo', icon: 'foo', test: true,
+  fields: [
+    url('FOO_URL', 'Address', '', { placeholder: 'http://192.168.1.10:1234', required: true }),
+    secret('FOO_API_KEY', 'API key', 'Settings → API.', { required: true }),
+    link('FOO_LINK'),
+  ],
+},
+```
+
+Mark the fields that turn the card on as `required`, use `secret` for anything sensitive so it's never sent back to the browser, and set `advanced: true` on rarely needed fields to tuck them under *More options*. If the collector keeps a session or cache between polls, export a reset function and add it to `RESETS` in `poller.js`, so changing the settings starts afresh.
+
+The group also becomes a card in the layout editor. It starts in the section matching its settings section (`media`, `downloads` and `personal` all go to *Media & apps*), at the end, including for people who've already saved a layout. To put it somewhere specific in the default layout, add its id to `DEFAULT_LAYOUT` in `server/layout.js`.
+
+**5. Add sample data** to `server/demo.js`, so the card shows up in demo mode.
+
+**6. Document it.** Add the variables to `.env.example` (blank) and `unraid/homelab-dashboard.xml` (blank, with `Mask="true"` on secrets), then update [configuration.md](configuration.md), [integrations.md](integrations.md), the list in the main README, and the *Unreleased* section of [CHANGELOG.md](../CHANGELOG.md).
 
 The generic card layout in `public/app.js` (`serviceCard`) handles any card with the fields above. Only cards that need a different layout, like unRAID, UniFi and Docker, have their own render functions.
 
@@ -116,6 +139,7 @@ There's no automated test suite yet. Check your change by hand:
 
 1. `npm run demo` and look over the whole page, in both themes and at phone width.
 2. Run it against the real service, and again with the service stopped, to see the offline card and its message.
-3. Add a line to the *Unreleased* section of `CHANGELOG.md`.
+3. Set the service up on the settings page, use **Test connection**, save, and check the card appears without a restart.
+4. Add a line to the *Unreleased* section of `CHANGELOG.md`.
 
 GitHub Actions builds the image for every pull request, so a broken Dockerfile shows up before merging.

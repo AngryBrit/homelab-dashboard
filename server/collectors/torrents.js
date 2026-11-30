@@ -28,6 +28,10 @@ function torrentCard(base, { down, up, downloading, seeding, progress }) {
 
 const deluge = { cookies: {}, id: 0 };
 
+export function resetDeluge() {
+  deluge.cookies = {};
+}
+
 async function delugeCall(cfg, method, params = []) {
   const res = await request(join(cfg.url, '/json'), {
     method: 'POST',
@@ -86,6 +90,10 @@ export async function collectDeluge(cfg) {
 // ---------- qBittorrent ----------
 
 const qbit = { cookies: {} };
+
+export function resetQbittorrent() {
+  qbit.cookies = {};
+}
 const QB_DOWN = ['downloading', 'metaDL', 'forcedDL', 'stalledDL', 'queuedDL', 'checkingDL', 'forcedMetaDL'];
 const QB_SEED = ['uploading', 'stalledUP', 'forcedUP', 'queuedUP', 'checkingUP'];
 

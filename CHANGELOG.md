@@ -6,6 +6,26 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- A settings page at `/settings`, reached from the gear in the dashboard's header. You can set up every service there, including API keys and passwords, and changes apply as soon as you save, with no restart.
+- **Test connection** for each service, which tries your changes before you save them.
+- An admin password for the settings page. You choose it on first visit, or set it with the new `SETTINGS_PASSWORD` variable.
+- A layout editor under **Settings → Sections**. Add, rename, reorder, hide and delete sections, and move any card between them, including unRAID, UniFi and the running apps table. Drag cards, or use the arrows and each card's section list. Services in a hidden section aren't checked, and their settings are kept. The layout can also be set as JSON with `DASHBOARD_LAYOUT`.
+- A *Config folder* mapping (`/config`) in the unRAID template and Compose file, where saved settings are kept.
+
+### Changed
+
+- Environment variables still work, and win over the settings page: a setting with a variable is locked on the page. Blank variables no longer count, so they fall back to the saved setting or the default.
+- `.env.example` and the unRAID template now leave every setting blank, so the settings page can manage them all. **Existing unRAID containers keep their old values**, which lock those settings on the page. To manage *Title*, *Refresh seconds*, *Demo mode*, *unRAID card name*, *Hide containers*, *UniFi site*, *UniFi controller* or *Seerr card name* from the page, clear those fields in the container's template.
+- In `/api/state`, `sections` now lists every card in the order of your layout, including the unRAID, UniFi and running apps cards, which have a `kind`. A section's `title` can be empty. `system` and `docker` still carry the same data as before.
+- *Hide containers* now defaults to `homelab-dashboard`, so the dashboard hides its own container without needing the setting.
+
+### Fixed
+
+- The *Demo data* label showed on the live dashboard too.
+- A request for a malformed address, such as `/%`, could stop the server.
+
 ## [1.0.0] - 2026-11-30
 
 The first versioned release.
