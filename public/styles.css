@@ -182,8 +182,8 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 
 .progress { margin-top: 14px; }
 .progress-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; margin-bottom: 6px; }
-.progress-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.progress-row b { font-weight: 600; }
+.progress-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress-row b { flex-shrink: 0; font-weight: 600; white-space: nowrap; }
 .bar { height: 4px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 .bar.thick { height: 6px; }
@@ -199,8 +199,9 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .track b { display: block; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.bars-list { display: grid; gap: 12px; }
+.bars-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .bars-list .progress { margin-top: 0; }
+.stats + .bars-list, .stats + .items-title { margin-top: 14px; }
 
 .avatar { width: 38px; height: 38px; border-radius: 10px; }
 
@@ -261,6 +262,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .tile > span { display: block; font-size: 12px; color: var(--muted); }
 .tile b { font-size: 18px; font-weight: 600; white-space: nowrap; }
 .tile small { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.tile .tile-sub { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--border); }
 .down { color: var(--series-down); }
 .up { color: var(--series-up); }
 
@@ -270,6 +272,10 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .chart-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
 .chart { width: 100%; height: 300px; display: block; }
 .chart text { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.chart-empty {
+  height: 300px; display: flex; align-items: center; justify-content: center; padding: 0 24px;
+  color: var(--muted); font-size: 13px; text-align: center; overflow-wrap: anywhere;
+}
 .chart .grid line { stroke: var(--grid); }
 .chart .baseline { stroke: var(--faint); }
 .chart .hit { fill: transparent; cursor: crosshair; }

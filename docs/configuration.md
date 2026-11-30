@@ -119,7 +119,7 @@ HTTP checks link to the URL they check.
 |---|---|---|
 | `UNIFI_URL` | blank | The gateway or controller address, for example `https://192.168.1.1`. Setting this turns the card on. |
 | `UNIFI_API_KEY` | blank | An API key from **Network → Settings → Control Plane → Integrations**. Use this, or a username and password. |
-| `UNIFI_USERNAME` | blank | A local admin account without two-factor authentication. |
+| `UNIFI_USERNAME` | blank | A local admin account without two-factor authentication. Use it instead of an API key, or as well as one: some UniFi versions don't let API keys read traffic history, and the chart then uses the account for that. |
 | `UNIFI_PASSWORD` | blank | That account's password. |
 | `UNIFI_SITE` | `default` | The site's short name, as it appears in the controller's URLs. |
 | `UNIFI_CONTROLLER` | `unifios` | `unifios` for UDM, UDR and Cloud Gateways. `classic` for a self-hosted Network application. |

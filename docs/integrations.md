@@ -50,6 +50,8 @@ Each card reads from one service. This page covers what each card shows, when it
 
 If the per-client report is empty, top clients fall back to data used since each client connected, and the card says so.
 
+If the hourly report fails or is empty, the chart says why instead of drawing, and the container log has the same message. Some UniFi Network versions don't let API keys read the `stat/report` endpoints, even though everything else works. Set a username and password as well as the key, and the card uses them for the reports only.
+
 With a username and password it signs in at `/api/auth/login` (or `/api/login` for classic), keeps the session cookie and CSRF token, and signs in again if the session expires.
 
 ### Running apps (Docker)
@@ -66,7 +68,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Plex
 
-**Shows** active streams (with the first two titles and who's watching), and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes.
+**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, or paused.
 
 **Never asks for attention.** It's either online or offline.
 
@@ -84,7 +86,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Jellyfin
 
-**Shows** active streams (sessions active in the last 16 minutes that are playing something), and counts of movies, series and episodes.
+**Shows** the number of active streams (sessions active in the last 16 minutes that are playing something), and counts of movies, series and episodes. Each stream (up to four) gets a progress bar, the same as on the Plex card.
 
 **Calls** `/Sessions?activeWithinSeconds=960` and `/Items/Counts`.
 
@@ -127,6 +129,8 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 **Needs attention when** Bazarr's health check reports a problem or any provider is throttled.
 
 **Calls** `/api/badges`, `/api/system/health` and `/api/system/status`, with the key in the `X-API-KEY` header.
+
+**When Bazarr is busy.** Bazarr's API waits while some of its own jobs run, such as a Sonarr or Radarr sync or a disk scan. So Bazarr gets 20 seconds to answer instead of 10. If it's still busy, the card keeps showing the last figures it got, with a note saying how old they are, for up to 15 minutes before it shows as offline.
 
 ### Maintainerr
 

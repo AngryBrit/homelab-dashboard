@@ -6,6 +6,17 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- The Plex and Jellyfin cards show each stream (up to four) as a progress bar with the title, who's watching, and whether it's a direct play, direct stream, transcode or paused, the same as the Tautulli card. Before, long titles wrapped over several lines.
+
+### Fixed
+
+- The UniFi chart said *No history yet* even when UniFi had refused to send its history, for example because some UniFi versions don't let API keys read traffic reports. The chart now says what went wrong. If you set a username and password as well as the API key, the card uses them for the history, the 24-hour peak and the top clients.
+- On the UniFi card, the client total ran straight into the wired count, so *16 4 wired* was easy to misread. There's now a divider between them.
+- On the Tautulli card, long titles pushed *Direct play* or *Transcode* outside the card, and the first stream sat right against the figures above it. Long titles are now shortened to fit, with the full title shown when you hover over it.
+- The Bazarr card went offline with *Timed out after 10000 ms* while Bazarr was busy with one of its own jobs. Bazarr now gets 20 seconds to answer, and if it's still busy the card keeps its last figures, with a note saying how old they are, for up to 15 minutes.
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

@@ -14,6 +14,7 @@ export function resetUnifi() {
   session.cookies = {};
   session.csrf = '';
   history = { t: 0, data: null };
+  lastHistoryNote = null;
   knownNames.clear();
 }
 
@@ -25,35 +26,69 @@ async function login(cfg) {
   const res = await request(`${cfg.url}${isClassic(cfg) ? '/api/login' : '/api/auth/login'}`, {
     method: 'POST',
     body: { username: cfg.username, password: cfg.password, remember: true },
+  }).catch((e) => {
+    if (e.status === 400 || e.status === 401 || e.status === 403) {
+      throw new Error('UniFi rejected the username and password. Use a local admin account without two-factor authentication');
+    }
+    throw e;
   });
   session.cookies = res.cookies;
   session.csrf = res.headers['x-csrf-token'] || res.headers['x-updated-csrf-token'] || '';
 }
 
-function headers(cfg) {
-  if (cfg.apiKey) return { 'X-API-KEY': cfg.apiKey };
+function sessionHeaders() {
   const h = { Cookie: cookieHeader(session.cookies) };
   if (session.csrf) h['X-CSRF-Token'] = session.csrf;
   return h;
 }
 
-async function api(cfg, path, body) {
+const hasLogin = (cfg) => Boolean(cfg.username && cfg.password);
+const refused = (e) => e?.status === 401 || e?.status === 403;
+
+/** Calls the classic API with the API key, or with a signed-in session when there's no key (or `useSession`). */
+async function api(cfg, path, body, { useSession = !cfg.apiKey } = {}) {
   const url = `${apiBase(cfg)}/api/s/${encodeURIComponent(cfg.site)}/${path}`;
   const call = async () => {
-    const res = await request(url, { method: body ? 'POST' : 'GET', body, headers: headers(cfg) });
+    const headers = useSession ? sessionHeaders() : { 'X-API-KEY': cfg.apiKey };
+    const res = await request(url, { method: body ? 'POST' : 'GET', body, headers });
     if (res.headers['x-updated-csrf-token']) session.csrf = res.headers['x-updated-csrf-token'];
     return res.data?.data ?? [];
   };
-  if (!cfg.apiKey && !Object.keys(session.cookies).length) await login(cfg);
+  if (useSession && !Object.keys(session.cookies).length) await login(cfg);
   try {
     return await call();
   } catch (e) {
-    if (!cfg.apiKey && (e.status === 401 || e.status === 403)) {
+    if (useSession && refused(e)) {
       await login(cfg);
       return call();
     }
     throw e;
   }
+}
+
+// Some UniFi Network versions refuse API keys for the classic stat/report
+// endpoints, while everything else works. With a username and password as well,
+// the reports are fetched with a signed-in session instead.
+async function report(cfg, path, body) {
+  try {
+    return await api(cfg, path, body);
+  } catch (e) {
+    if (cfg.apiKey && refused(e) && hasLogin(cfg)) return api(cfg, path, body, { useSession: true });
+    throw e;
+  }
+}
+
+let lastHistoryNote = null;
+
+function historyNoteFor(cfg, hourly, series) {
+  if (hourly.status === 'rejected') {
+    const e = hourly.reason;
+    if (cfg.apiKey && refused(e) && !hasLogin(cfg)) {
+      return 'UniFi didn’t let the API key read traffic history. Add a local admin username and password in Settings → UniFi too, and the chart will use those.';
+    }
+    return `UniFi’s traffic history failed: ${e?.message || e}`;
+  }
+  return series.length ? null : 'UniFi has no traffic history for this site yet';
 }
 
 function clientName(c) {
@@ -67,9 +102,9 @@ async function loadHistory(cfg, stations) {
   const attrs = ['wan-rx_bytes', 'wan-tx_bytes', 'time'];
 
   const [hourly, fiveMin, users] = await Promise.allSettled([
-    api(cfg, 'stat/report/hourly.site', { attrs, start: hourStart, end }),
-    api(cfg, 'stat/report/5minutes.site', { attrs, start: dayStart, end }),
-    api(cfg, 'stat/report/hourly.user', { attrs: ['rx_bytes', 'tx_bytes', 'time'], start: dayStart, end }),
+    report(cfg, 'stat/report/hourly.site', { attrs, start: hourStart, end }),
+    report(cfg, 'stat/report/5minutes.site', { attrs, start: dayStart, end }),
+    report(cfg, 'stat/report/hourly.user', { attrs: ['rx_bytes', 'tx_bytes', 'time'], start: dayStart, end }),
   ]);
 
   const series = (hourly.value || [])
@@ -105,12 +140,17 @@ async function loadHistory(cfg, stations) {
     .slice(0, 10)
     .map(([mac, bytes]) => ({ name: knownNames.get(mac) || mac, bytes }));
 
+  const historyNote = historyNoteFor(cfg, hourly, series);
+  if (historyNote && historyNote !== lastHistoryNote) console.warn(`[unifi] ${historyNote}`);
+  lastHistoryNote = historyNote;
+
   return {
     '24h': series.filter((p) => p.t >= dayStart),
     '7d': series,
     peak,
     topClients,
     topWindow,
+    historyNote,
   };
 }
 
@@ -156,6 +196,7 @@ export async function collectUnifi(cfg) {
     },
     clients: { total: wired + wifi, wired, wifi },
     history: { '24h': history.data['24h'], '7d': history.data['7d'] },
+    historyNote: history.data.historyNote,
     topClients: history.data.topClients,
     topWindow: history.data.topWindow,
   };

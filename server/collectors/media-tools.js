@@ -7,14 +7,43 @@ const asList = (v) => (Array.isArray(v) ? v : v?.data || v?.items || v?.results 
 
 // ---------- Bazarr ----------
 // API key: Settings → General → Security.
+//
+// Bazarr's database is locked while some of its own jobs run (a Sonarr or Radarr
+// sync, a disk scan), and API calls wait until they finish. So it gets longer
+// than other services to answer, and a busy spell shows the last figures it gave
+// instead of taking the card offline.
+
+const BAZARR_TIMEOUT = 20_000;
+const BAZARR_STALE_FOR = 15 * 60_000;
+let bazarrLast = null; // { badges, health, status, t }
+
+export function resetBazarr() {
+  bazarrLast = null;
+}
+
+function minutesAgo(t) {
+  const m = Math.round((Date.now() - t) / 60_000);
+  return m < 1 ? 'under a minute ago' : `${plural(m, 'minute')} ago`;
+}
 
 export async function collectBazarr(cfg) {
-  const get = (p) => getJson(join(cfg.url, p), { headers: { 'X-API-KEY': cfg.api_key } });
-  const [badges, health, status] = await Promise.all([
-    get('/api/badges'),
-    get('/api/system/health').catch(() => null),
-    get('/api/system/status').catch(() => null),
-  ]);
+  const get = (p) => getJson(join(cfg.url, p), { headers: { 'X-API-KEY': cfg.api_key }, timeout: BAZARR_TIMEOUT });
+  let badges, health, status;
+  let busy = false;
+  try {
+    [badges, health, status] = await Promise.all([
+      get('/api/badges'),
+      get('/api/system/health').catch(() => null),
+      get('/api/system/status').catch(() => null),
+    ]);
+    bazarrLast = { badges, health, status, t: Date.now() };
+  } catch (e) {
+    // Only a slow answer counts as busy: a refused connection or a wrong key still fails.
+    const slow = /timed out/i.test(e.message);
+    if (!slow || !bazarrLast || Date.now() - bazarrLast.t > BAZARR_STALE_FOR) throw e;
+    ({ badges, health, status } = bazarrLast);
+    busy = true;
+  }
 
   const issues = asList(health).map((h) => [h.object, h.issue].filter(Boolean).join(': ')).filter(Boolean);
   const throttled = Number(badges?.providers) || 0;
@@ -33,7 +62,9 @@ export async function collectBazarr(cfg) {
       { value: num(badges?.movies ?? 0), label: 'Movies' },
       { value: num(throttled), label: 'Throttled' },
     ],
-    note: issues.length ? { text: issues[0], level: 'warn' } : { text: 'No issues', level: 'ok' },
+    note: busy
+      ? { text: `Bazarr is busy, so these figures are from ${minutesAgo(bazarrLast.t)}`, level: 'idle' }
+      : issues.length ? { text: issues[0], level: 'warn' } : { text: 'No issues', level: 'ok' },
     issues: issues.map((i) => `Bazarr: ${i}`),
   });
 }

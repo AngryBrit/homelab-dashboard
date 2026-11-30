@@ -11,7 +11,7 @@ import { collectPlex, collectJellyfin, collectTautulli, resetPlex } from './coll
 import { collectSonarr, collectRadarr, collectProwlarr, collectSeerr } from './collectors/arr.js';
 import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from './collectors/torrents.js';
 import { collectSabnzbd, collectNzbget } from './collectors/usenet.js';
-import { collectBazarr, collectMaintainerr } from './collectors/media-tools.js';
+import { collectBazarr, collectMaintainerr, resetBazarr } from './collectors/media-tools.js';
 import { collectSpotify, collectSteam } from './collectors/personal.js';
 import { collectAuthentik, collectCloudflared, collectCheck, resetCloudflared, resetChecks } from './collectors/network.js';
 
@@ -55,6 +55,7 @@ function buildSources(c) {
 const RESETS = {
   unifi: resetUnifi,
   plex: resetPlex,
+  bazarr: resetBazarr,
   deluge: resetDeluge,
   qbittorrent: resetQbittorrent,
   cloudflared: resetCloudflared,
@@ -142,7 +143,7 @@ export async function testGroup(candidate, groupId) {
   } finally {
     // A test may have signed in to a different server, so drop cached sessions
     // and library counts. The live card signs in again on its next poll.
-    if (['unifi', 'plex', 'deluge', 'qbittorrent'].includes(groupId)) resetState([groupId]);
+    if (['unifi', 'plex', 'bazarr', 'deluge', 'qbittorrent'].includes(groupId)) resetState([groupId]);
     if (groupId === 'checks') resetChecks('test-');
   }
 }

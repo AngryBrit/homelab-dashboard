@@ -64,7 +64,7 @@ export function demoSnapshot(config) {
   const media = [
     card({ id: 'plex', name: 'Plex', subtitle: 'Media server', icon: 'plex',
       stats: [{ value: '1', label: 'Stream' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
-      note: { text: 'Severance · Cold Harbor · alex', level: 'ok' } }),
+      itemsStyle: 'bars', items: [{ title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38 }] }),
     card({ id: 'deluge', name: 'Deluge', subtitle: 'Torrents', icon: 'deluge',
       stats: [{ value: jitter(5.2, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '810', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '1', label: 'Seeding' }],
       progress: { label: 'debian-13.2.0-amd64-DVD-1.iso', percent: 64 } }),
@@ -106,7 +106,7 @@ export function demoSnapshot(config) {
       note: { text: 'Next removal: Unwatched movies · in 3 days', level: 'ok' } }),
     card({ id: 'jellyfin', name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin',
       stats: [{ value: '1', label: 'Stream' }, { value: '640', label: 'Movies' }, { value: '98', label: 'Series' }, { value: '4,211', label: 'Episodes' }],
-      note: { text: 'Dune: Part Two · alex', level: 'ok' } }),
+      itemsStyle: 'bars', items: [{ title: 'Dune: Part Two · alex', meta: 'Transcode', percent: 55 }] }),
     card({ id: 'qbittorrent', name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent',
       stats: [{ value: jitter(3.4, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '420', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '2', label: 'Seeding' }],
       progress: { label: 'ubuntu-26.04-desktop-amd64.iso', percent: 42 } }),

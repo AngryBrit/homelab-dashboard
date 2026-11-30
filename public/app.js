@@ -88,7 +88,7 @@ const noteHtml = (n) => (n ? `<div class="note note-${esc(n.level || 'ok')}">${e
 function progressHtml(p, cls = '') {
   if (!p) return '';
   const v = Math.max(0, Math.min(100, p.percent || 0));
-  return `<div class="progress"><div class="progress-row"><span>${esc(p.label)}</span><b>${p.meta ? esc(p.meta) : `${Math.round(v)}%`}</b></div>
+  return `<div class="progress"><div class="progress-row"><span title="${esc(p.label)}">${esc(p.label)}</span><b>${p.meta ? esc(p.meta) : `${Math.round(v)}%`}</b></div>
     <div class="bar ${cls}"><i style="width:${v}%"></i></div></div>`;
 }
 
@@ -168,6 +168,7 @@ const ICON_BAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10M
 function unifiCard(n) {
   const points = n.history?.[ui.range] || [];
   ui.chartPoints = points;
+  ui.chartNote = n.historyNote || '';
   const maxClient = Math.max(1, ...(n.topClients || []).map((c) => c.bytes));
   const tools = `<div class="unifi-tools">
       <div class="seg" role="group" aria-label="Chart type">
@@ -184,7 +185,7 @@ function unifiCard(n) {
       <div class="tile"><span>Now · every 30 s</span><b><span class="down">↓ ${fixed(n.now?.down)}</span> <span class="up">↑ ${fixed(n.now?.up)}</span> <small>Mbps</small></b></div>
       <div class="tile"><span>Peak (5-min avg)</span><b>${fixed(n.peak, 0)} <small>Mbps</small></b></div>
       <div class="tile"><span>WAN</span><b><i class="dot dot-${n.wan?.up ? 'online' : 'offline'}"></i> ${n.wan?.up ? 'Up' : 'Down'}${n.wan?.uptimeSeconds ? ` · ${fmtDuration(Number(n.wan.uptimeSeconds))}` : ''}</b></div>
-      <div class="tile"><span>Clients</span><b>${n.clients?.total ?? '—'} <small>${n.clients?.wired ?? 0} wired · ${n.clients?.wifi ?? 0} Wi-Fi</small></b></div>
+      <div class="tile"><span>Clients</span><b>${n.clients?.total ?? '—'} <small class="tile-sub">${n.clients?.wired ?? 0} wired · ${n.clients?.wifi ?? 0} Wi-Fi</small></b></div>
     </div>`;
 
   const rowsTable = points
@@ -234,7 +235,7 @@ function drawChart() {
   const pw = W - m.l - m.r;
   const ph = H - m.t - m.b;
   if (!points.length) {
-    el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle">No history yet</text></svg>`;
+    el.innerHTML = `<div class="chart-empty">${esc(ui.chartNote || 'No history yet')}</div>`;
     return;
   }
   const max = niceMax(Math.max(1, ...points.flatMap((p) => [p.down, p.up])));

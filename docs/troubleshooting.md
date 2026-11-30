@@ -26,7 +26,7 @@ If a service is missing from the *Polling* line, one of its required settings is
 | Connection refused | The host is up, but nothing is listening on that port. | Check the port in the URL, and that the service is running. |
 | Host unreachable | No route to that address. | Check the IP address. Make sure the dashboard's container can reach your LAN (bridge networking can, by default). |
 | Host not found | The host name didn't resolve. | Use the IP address. Container names only resolve when both containers share a custom Docker network. |
-| Connection timed out, or Timed out after 10000 ms | The host didn't answer within 10 seconds. | Check firewalls and that the URL is right. Some services are slow on their first request after starting. |
+| Connection timed out, or Timed out after 10000 ms | The host didn't answer within 10 seconds (20 for Bazarr). | Check firewalls and that the URL is right. Some services are slow on their first request after starting. |
 | No answer within 25 s | The service took more than 25 seconds in total. | The service is overloaded or hanging. The card tries again on the next poll. |
 | HTTP 401 … · check the API key or password | The service refused the credentials. | Copy the key again, without spaces. For UniFi, use a local account without two-factor authentication. |
 | HTTP 403 … · check the API key or password | The credentials worked, but don't allow this request. | Give the key more access. For Authentik, the token's user needs to read users, outposts and events. |

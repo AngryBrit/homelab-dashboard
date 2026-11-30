@@ -42,9 +42,31 @@ async function plexLibraryCounts(cfg) {
   return counts;
 }
 
-function plexSessionText(m) {
-  const title = m.type === 'episode' ? `${m.grandparentTitle} · ${m.title}` : m.type === 'track' ? `${m.grandparentTitle} · ${m.title}` : m.title;
-  return [title, m.User?.title].filter(Boolean).join(' · ');
+/** One progress bar per stream, the same on every media card. */
+function streamItem({ title, user, paused, decision, position, length }) {
+  return {
+    title: [title, user].filter(Boolean).join(' · '),
+    meta: paused ? 'Paused' : decision || 'Playing',
+    percent: length ? (Number(position || 0) / Number(length)) * 100 : 0,
+  };
+}
+
+function plexDecision(m) {
+  const t = m.TranscodeSession;
+  if (t) return t.videoDecision === 'transcode' || t.audioDecision === 'transcode' ? 'Transcode' : 'Direct stream';
+  return 'Direct play';
+}
+
+function plexStream(m) {
+  const title = (m.type === 'episode' || m.type === 'track') && m.grandparentTitle ? `${m.grandparentTitle} · ${m.title}` : m.title;
+  return streamItem({
+    title,
+    user: m.User?.title,
+    paused: m.Player?.state === 'paused',
+    decision: plexDecision(m),
+    position: m.viewOffset,
+    length: m.duration,
+  });
 }
 
 export async function collectPlex(cfg) {
@@ -62,9 +84,9 @@ export async function collectPlex(cfg) {
       { value: num(lib.shows), label: 'TV shows' },
       lib.hasMusic ? { value: num(lib.albums), label: 'Albums' } : { value: num(lib.episodes), label: 'Episodes' },
     ],
-    note: playing.length
-      ? { text: playing.slice(0, 2).map(plexSessionText).join('\n'), level: 'ok' }
-      : { text: 'Nothing playing', level: 'idle' },
+    itemsStyle: 'bars',
+    items: playing.slice(0, 4).map(plexStream),
+    note: playing.length ? undefined : { text: 'Nothing playing', level: 'idle' },
   });
 }
 
@@ -82,14 +104,18 @@ function jfGet(cfg, path) {
 export async function collectJellyfin(cfg) {
   const [sessions, counts] = await Promise.all([jfGet(cfg, '/Sessions?activeWithinSeconds=960'), jfGet(cfg, '/Items/Counts')]);
   const playing = (sessions || []).filter((s) => s.NowPlayingItem);
-  const text = playing
-    .slice(0, 2)
-    .map((s) => {
-      const i = s.NowPlayingItem;
-      const title = i.SeriesName ? `${i.SeriesName} · ${i.Name}` : i.Name;
-      return [title, s.UserName].filter(Boolean).join(' · ');
-    })
-    .join('\n');
+  const JF_DECISION = { DirectPlay: 'Direct play', DirectStream: 'Direct stream', Transcode: 'Transcode' };
+  const items = playing.slice(0, 4).map((s) => {
+    const i = s.NowPlayingItem;
+    return streamItem({
+      title: i.SeriesName ? `${i.SeriesName} · ${i.Name}` : i.Name,
+      user: s.UserName,
+      paused: Boolean(s.PlayState?.IsPaused),
+      decision: JF_DECISION[s.PlayState?.PlayMethod],
+      position: s.PlayState?.PositionTicks,
+      length: i.RunTimeTicks,
+    });
+  });
   return card({
     id: 'jellyfin',
     name: 'Jellyfin',
@@ -102,7 +128,9 @@ export async function collectJellyfin(cfg) {
       { value: num(counts?.SeriesCount), label: 'Series' },
       { value: num(counts?.EpisodeCount), label: 'Episodes' },
     ],
-    note: playing.length ? { text, level: 'ok' } : { text: 'Nothing playing', level: 'idle' },
+    itemsStyle: 'bars',
+    items,
+    note: playing.length ? undefined : { text: 'Nothing playing', level: 'idle' },
   });
 }
 

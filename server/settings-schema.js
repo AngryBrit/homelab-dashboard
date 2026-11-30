@@ -61,7 +61,7 @@ export const GROUPS = [
     fields: [
       url('UNIFI_URL', 'Address', 'Your gateway or controller.', { placeholder: 'https://192.168.1.1', required: true }),
       secret('UNIFI_API_KEY', 'API key', 'Network → Settings → Control Plane → Integrations.'),
-      { key: 'UNIFI_USERNAME', label: 'Username', type: 'text', help: 'Instead of an API key.' },
+      { key: 'UNIFI_USERNAME', label: 'Username', type: 'text', help: 'Instead of an API key, or as well as one if the traffic chart says UniFi didn’t let the key read it.' },
       secret('UNIFI_PASSWORD', 'Password'),
       { key: 'UNIFI_CONTROLLER', label: 'Controller type', type: 'select', options: [['unifios', 'UniFi OS (UDM, UDR, Cloud Gateway)'], ['classic', 'Self-hosted Network application']] },
       { key: 'UNIFI_SITE', label: 'Site', type: 'text', placeholder: 'default', help: 'The site’s short name from the controller’s URLs.', advanced: true },
