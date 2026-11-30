@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-30
+
 ### Fixed
 
 - The *Needs attention* counter in the header said 0 when the only thing flagged was an app update, even though the *Needs attention* button showed it. App updates now count towards it.
@@ -109,7 +111,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.0...v1.3.1
