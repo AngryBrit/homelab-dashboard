@@ -119,17 +119,20 @@ export function arrange(layout, cards, docker) {
     .map((s) => ({ id: s.id, title: s.title, cards: s.cards.flatMap((g) => cards.filter((c) => cardOf(c.id) === g)) }))
     .filter((s) => s.cards.length);
 
-  // The Running apps table isn't a service, so it isn't counted, but its update notices are listed.
+  // The Running apps table isn't a service, so it isn't counted as online or
+  // offline. When it has updates waiting, it counts once towards Needs attention,
+  // so that counter agrees with the Needs attention list.
   const counted = sections.flatMap((s) => s.cards).filter((c) => c.id !== 'docker' && c.status !== 'loading');
   const attention = [];
   for (const x of [...counted, ...(docker ? [docker] : [])]) {
     for (const text of x.issues || []) attention.push({ id: x.id, name: x.name, status: x.status, text });
   }
+  const appsFlagged = docker?.issues?.length ? 1 : 0;
   return {
     sections,
     summary: {
       online: counted.filter((x) => x.status === 'online').length,
-      warning: counted.filter((x) => x.status === 'warning').length,
+      warning: counted.filter((x) => x.status === 'warning').length + appsFlagged,
       offline: counted.filter((x) => x.status === 'offline').length,
     },
     attention,

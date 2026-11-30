@@ -6,6 +6,11 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Fixed
+
+- The *Needs attention* counter in the header said 0 when the only thing flagged was an app update, even though the *Needs attention* button showed it. App updates now count towards it.
+- The *Needs attention* button counted problems while the counters count services, so a service with two problems added 2 to the button but 1 to the counter. The button now counts services (and the running apps table), matching *Needs attention* plus *Offline*. Its list shows each one once, with all its problems underneath.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added

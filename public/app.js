@@ -390,11 +390,21 @@ function renderHeader(s) {
   $('#n-online').textContent = s.summary.online;
   $('#n-warning').textContent = s.summary.warning;
   $('#n-offline').textContent = s.summary.offline;
-  const n = s.attention.length;
+  // One entry per service (or the apps table), with all its problems, so the
+  // button counts the same things as the Needs attention and Offline counters.
+  const groups = [];
+  for (const a of s.attention) {
+    const g = groups.find((x) => x.id === a.id);
+    if (g) g.texts.push(a.text);
+    else groups.push({ id: a.id, name: a.name, status: a.status, texts: [a.text] });
+  }
+  const n = groups.length;
   $('#attention-count').textContent = n;
   $('#attention-btn').dataset.empty = String(n === 0);
+  // Offline notices start with the service's name, which the entry already shows.
+  const text = (g, t) => (t.startsWith(`${g.name}: `) ? t.slice(g.name.length + 2) : t);
   $('#attention-panel').innerHTML = n
-    ? s.attention.map((a) => `<div class="attention-item"><i class="dot dot-${esc(a.status === 'offline' ? 'offline' : 'warning')}"></i><b>${esc(a.name)}</b><p>${esc(a.text)}</p></div>`).join('')
+    ? groups.map((g) => `<div class="attention-item"><i class="dot dot-${esc(g.status === 'offline' ? 'offline' : 'warning')}"></i><b>${esc(g.name)}</b>${g.texts.map((t) => `<p>${esc(text(g, t))}</p>`).join('')}</div>`).join('')
     : '<div class="attention-empty">Everything looks good.</div>';
   $('#live-dot').className = 'dot dot-online';
   $('#updated').textContent = s.updatedAt ? `Updated ${time(s.updatedAt)}` : 'Waiting for first update…';
