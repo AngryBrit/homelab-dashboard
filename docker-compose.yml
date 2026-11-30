@@ -1,0 +1,23 @@
+# For unRAID's "Docker Compose Manager" plugin, or `docker compose up -d --build`
+# from a terminal. Put your settings in a .env file next to this one (copy .env.example).
+services:
+  homelab-dashboard:
+    build: .
+    image: homelab-dashboard:latest
+    container_name: homelab-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    volumes:
+      # Running apps table: container list, CPU, memory and network
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # "Update available" flags, from unRAID's own update checker
+      - /var/lib/docker/unraid-update-status.json:/host/unraid-update-status.json:ro
+      # Only needed if you don't set UNRAID_API_KEY (storage fallback).
+      # Uncomment the pools you actually have; Docker creates missing host paths.
+      # - /mnt/user:/host/mnt/user:ro
+      # - /mnt/cache:/host/mnt/cache:ro
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:3000]/"
+      net.unraid.docker.icon: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/homepage.png"

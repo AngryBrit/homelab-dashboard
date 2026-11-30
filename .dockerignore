@@ -1,0 +1,6 @@
+.git
+.github
+.env
+*.md
+unraid
+node_modules
