@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - A settings page at `/settings`, reached from the gear in the dashboard's header. You can set up every service there, including API keys and passwords, and changes apply as soon as you save, with no restart.
@@ -47,5 +49,6 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/AngryBrit/homelab-dashboard/releases/tag/v1.0.0
