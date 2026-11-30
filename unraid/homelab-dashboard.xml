@@ -3,7 +3,8 @@
   unRAID container template.
   Copy to /boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml,
   then Docker tab → Add Container → Template: homelab-dashboard.
-  Set Repository to the image you built or published (see README).
+  Set Repository to the image you built or published (see docs/installation.md).
+  Tags: :latest is the newest release, :1 stays on 1.x, :edge follows main.
   Leave any service blank to hide its card.
 -->
 <Container version="2">
@@ -14,8 +15,8 @@
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support/>
-  <Project/>
+  <Support>https://github.com/AngryBrit/homelab-dashboard/issues</Support>
+  <Project>https://github.com/AngryBrit/homelab-dashboard</Project>
   <Overview>Single-page homelab dashboard: unRAID storage and system, UniFi traffic, media apps, torrents, network services and running containers.</Overview>
   <Category>Tools: Status:Stable</Category>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>

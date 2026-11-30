@@ -381,6 +381,10 @@ function renderHeader(s) {
   document.title = s.title;
   $('#title').textContent = s.title;
   $('#demo-flag').hidden = !s.demo;
+  const ver = $('#version');
+  ver.hidden = !s.version;
+  ver.textContent = s.version ? `v${s.version}` : '';
+  ver.title = s.revision ? `Built from commit ${s.revision}` : '';
   $('#n-online').textContent = s.summary.online;
   $('#n-warning').textContent = s.summary.warning;
   $('#n-offline').textContent = s.summary.offline;

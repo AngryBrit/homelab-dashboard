@@ -6,6 +6,9 @@ import { timingSafeEqual } from 'node:crypto';
 import { config } from './config.js';
 import { start, snapshot, sources } from './poller.js';
 import { demoSnapshot } from './demo.js';
+import { version, revision } from './version.js';
+
+const BUILD = { version, ...(revision && { revision }) };
 
 const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const TYPES = {
@@ -43,12 +46,12 @@ function send(res, status, body, type = 'application/json') {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname === '/api/health') return send(res, 200, { ok: true });
+  if (url.pathname === '/api/health') return send(res, 200, { ok: true, ...BUILD });
   if (!authorised(req)) {
     res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Dashboard"' });
     return res.end();
   }
-  if (url.pathname === '/api/state') return send(res, 200, config.demo ? demoSnapshot(config) : snapshot());
+  if (url.pathname === '/api/state') return send(res, 200, { ...(config.demo ? demoSnapshot(config) : snapshot()), ...BUILD });
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
 
   const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
@@ -63,7 +66,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, () => {
-  console.log(`Dashboard listening on http://0.0.0.0:${config.port}${config.demo ? ' (demo data)' : ''}`);
+  const build = `v${version}${revision ? ` (${revision})` : ''}`;
+  console.log(`Dashboard ${build} listening on http://0.0.0.0:${config.port}${config.demo ? ' (demo data)' : ''}`);
   if (!config.demo) {
     start();
     if (sources.length <= 1) console.log('Only unRAID is enabled. Add service variables (see .env.example) to show more cards.');

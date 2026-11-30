@@ -2,7 +2,9 @@
 
 A single-page dashboard for an unRAID server. It shows array and pool usage, CPU, memory, alerts and app updates from unRAID, WAN traffic and top clients from UniFi, your media and download apps, network services, and a live table of running containers.
 
-It's a small Node.js app with no npm dependencies. The server polls each service every 30 seconds, and the page polls the server.
+It's a small Node.js app with no npm dependencies. The server polls each service every 30 seconds, and the page polls the server. Any service you don't configure is simply hidden.
+
+**Current version:** see [CHANGELOG.md](CHANGELOG.md). The running version shows under the date in the page header.
 
 ## Try it first with sample data
 
@@ -11,69 +13,42 @@ node server/index.js --demo      # needs Node 20+
 # open http://localhost:3000
 ```
 
-## Run it on unRAID
+## Install on unRAID
 
-unRAID can't build images from its web UI, so pick one of these routes.
+**Quickest:** copy this folder to `/mnt/user/appdata/homelab-dashboard-src/`, copy `.env.example` to `.env` and fill it in, then run `docker compose up -d --build` in that folder.
 
-### Option A: build on the server (quickest)
+**Or use the published image** `ghcr.io/angrybrit/homelab-dashboard:latest` with the template in `unraid/homelab-dashboard.xml`.
 
-1. Copy this folder to `/mnt/user/appdata/homelab-dashboard-src/`.
-2. Copy `.env.example` to `.env` and fill in the services you use.
-3. In the unRAID terminal:
-   ```bash
-   cd /mnt/user/appdata/homelab-dashboard-src
-   docker compose up -d --build
-   ```
-   With the **Docker Compose Manager** plugin, you can instead add a stack that points at this folder and press *Compose up*.
+Then open `http://<unraid-ip>:3000`. The [installation guide](docs/installation.md) covers both routes step by step, plus image tags, updating and security.
 
-### Option B: publish the image, then use the unRAID template
+## What it supports
 
-1. Push this folder to a GitHub repository. `.github/workflows/docker.yml` builds the image and publishes it to `ghcr.io/<you>/<repo>:latest`. If the package is private, make it public, or add registry credentials on unRAID.
-2. Copy `unraid/homelab-dashboard.xml` to `/boot/config/plugins/dockerMan/templates-user/my-homelab-dashboard.xml`, then set `<Repository>` to your image.
-3. Go to **Docker → Add Container**, choose the *homelab-dashboard* template, fill in your services, then select **Apply**.
+| Area | Services |
+|---|---|
+| System | unRAID (GraphQL API, or `/proc` and mounted shares), UniFi (UniFi OS gateways and self-hosted controllers), Docker |
+| Media | Plex, Jellyfin, Sonarr, Radarr, Prowlarr, Seerr, Overseerr, Jellyseerr, Bazarr, Maintainerr |
+| Downloads | Deluge, qBittorrent |
+| Personal | Spotify (through a self-hosted your_spotify), Steam |
+| Network and security | Authentik, Cloudflare Tunnel, HTTP up/down checks |
 
-Open `http://<unraid-ip>:3000`.
+[Integrations](docs/integrations.md) explains what each card shows and when it asks for attention. [Configuration](docs/configuration.md) lists every setting.
 
-## What each card needs
+## Documentation
 
-Any card whose variables are blank is hidden. The full list is in `.env.example`.
+- [Installation](docs/installation.md): Compose, the unRAID template, image tags, updates and security
+- [Configuration](docs/configuration.md): every environment variable and volume
+- [Integrations](docs/integrations.md): what each card shows and which API calls it makes
+- [Troubleshooting](docs/troubleshooting.md): what the error messages mean
+- [HTTP API](docs/api.md): `/api/health` and `/api/state`
+- [Development](docs/development.md): how the code fits together and how to add an integration
+- [Versioning and releases](docs/releasing.md): version policy, image tags and cutting a release
 
-| Card | Variables | Notes |
-|---|---|---|
-| unRAID | `UNRAID_URL`, `UNRAID_API_KEY` | Uses unRAID's built-in GraphQL API (7.2+, or the Unraid Connect plugin). Without a key it still shows CPU, memory and uptime (read from `/proc`), plus storage if you mount shares and set `STORAGE_PATHS`. |
-| App updates / Running apps | Docker socket mount | Mount `/var/run/docker.sock` read-only. For *Update available* flags, also mount `/var/lib/docker/unraid-update-status.json`. |
-| UniFi | `UNIFI_URL` + `UNIFI_API_KEY` (or `UNIFI_USERNAME`/`UNIFI_PASSWORD`) | UDM, UDR and Cloud Gateways work out of the box. For a self-hosted Network app, set `UNIFI_CONTROLLER=classic`. If you use a username and password, use a local account without 2FA. |
-| Plex | `PLEX_URL`, `PLEX_TOKEN` | Library counts refresh every 10 minutes. |
-| Jellyfin | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | Dashboard → API keys. |
-| Sonarr / Radarr / Prowlarr | `*_URL`, `*_API_KEY` | Settings → General. Health warnings and stuck imports show as notes. |
-| Seerr | `SEERR_URL`, `SEERR_API_KEY` | Also works with Overseerr and Jellyseerr (set `SEERR_NAME`). |
-| Bazarr | `BAZARR_URL`, `BAZARR_API_KEY` | Shows episodes and movies missing subtitles, and throttled providers. Health issues and throttling flag the card. |
-| Maintainerr | `MAINTAINERR_URL` (+ optional `MAINTAINERR_API_KEY`) | Shows active rules, collections, items queued for removal, and the next removal date. |
-| Deluge | `DELUGE_URL`, `DELUGE_PASSWORD` | Web UI password. Connects the Web UI to the first daemon if it isn't connected. |
-| qBittorrent | `QBIT_URL`, `QBIT_USERNAME`, `QBIT_PASSWORD` | Leave the username blank if the dashboard's IP is on qBittorrent's auth-bypass list. |
-| Spotify | `YOUR_SPOTIFY_URL`, `YOUR_SPOTIFY_TOKEN` | Needs a self-hosted [your_spotify](https://github.com/Yooooomi/your_spotify) server. Point it at the API URL and use a public token. |
-| Steam | `STEAM_API_KEY`, `STEAM_ID` | Your profile's game details must be public. |
-| Authentik | `AUTHENTIK_URL`, `AUTHENTIK_TOKEN` | Admin interface → Directory → Tokens. |
-| Cloudflare | `CLOUDFLARED_METRICS_URL` | Set `TUNNEL_METRICS=0.0.0.0:2000` on the cloudflared container and publish port 2000 on your LAN. |
-| HTTP checks | `HTTP_CHECKS` | `Name\|URL\|icon; Name\|URL\|icon`. Uptime covers the last 24 hours since the container started. |
+## Versions
 
-Use LAN addresses (`http://192.168.x.x:port`). A container's own name only resolves when both containers are on the same custom Docker network. Self-signed HTTPS certificates are accepted.
+Releases follow [semantic versioning](https://semver.org/). Each release is tagged on GitHub and published as an image tagged `1.2.3`, `1.2`, `1` and `latest`. The newest build of `main` is tagged `edge`. Pin to a major version such as `1` to get fixes and features without breaking changes. The [changelog](CHANGELOG.md) lists what changed in each version.
 
 ## Good to know
 
-- **Docker socket access** is effectively root on the host. If that worries you, run [docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) with `CONTAINERS=1` and set `DOCKER_HOST=tcp://<proxy>:2375`.
-- **Exposing it outside your LAN?** Put it behind Authentik or Cloudflare Access, or at least set `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`.
-- **Header counts**: each card is *online*, *needs attention* (a health warning, alerts, pending requests, an update) or *offline* (unreachable). The *Needs attention* button lists every issue.
-- **Icons** load from the [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) CDN. If one can't load, the card shows the service's first letter instead.
-- **Debugging**: `docker logs homelab-dashboard` shows one line per failing service. Set `DEBUG=1` to get stack traces.
-
-## Project layout
-
-```
-server/index.js        HTTP server, /api/state, static files
-server/poller.js       Runs each collector on its own timer
-server/collectors/     One file per integration
-server/demo.js         Sample data (DEMO=true)
-public/                The page: index.html, styles.css, app.js
-unraid/                unRAID container template
-```
+- **The Docker socket is effectively root on the host.** If that worries you, use a [docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) (see [installation](docs/installation.md#keep-it-secure)).
+- **Don't expose it to the internet without a sign-in in front of it.** Use Authentik or Cloudflare Access, or at least set `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`.
+- **Something not showing?** `docker logs homelab-dashboard` shows one line for each failing service, and [troubleshooting](docs/troubleshooting.md) explains what they mean.

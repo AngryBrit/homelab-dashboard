@@ -4,9 +4,14 @@
   "description": "A single-page homelab dashboard for unRAID, UniFi and self-hosted apps.",
   "type": "module",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AngryBrit/homelab-dashboard"
+  },
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server/index.js",
-    "demo": "node --env-file-if-exists=.env server/index.js --demo"
+    "demo": "node --env-file-if-exists=.env server/index.js --demo",
+    "release": "node scripts/release.js"
   }
 }
