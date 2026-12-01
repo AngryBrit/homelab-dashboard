@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-01
+
 ### Changed
 
 - Undid the v1.4.1 changes to the *Needs attention* counter and button. They count the same things as in v1.4.0 again: the counter counts services needing attention, and the button counts problems, listing each one separately.
@@ -115,7 +117,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.1...v1.3.2
