@@ -46,7 +46,7 @@ Everything the page shows, in one response. It needs basic auth when `DASHBOARD_
 
 `sections` follows the layout from the settings page: the shown sections in order, each with its cards in order. Every kind of card can be in any section, so check each card's `kind` (`system` for unRAID, `unifi`, `docker`, or none for a service card). An empty `title` means the section has no heading. Hidden sections, and sections with no cards set up, are left out.
 
-`system` and `docker` hold the same unRAID, UniFi and running apps data by id, wherever those cards are in the layout. `system` only includes cards that are shown. `docker` can be present when the running apps card isn't shown, because the unRAID card uses it to count app updates. Draw the table from `sections`, not from `docker`. A card that hasn't been polled yet has `"status": "loading"` and isn't counted in `summary`. The running apps table isn't counted as online or offline, but adds one to `summary.warning` when it has updates waiting, so the count matches `attention`.
+`system` and `docker` hold the same unRAID, UniFi and running apps data by id, wherever those cards are in the layout. `system` only includes cards that are shown. `docker` can be present when the running apps card isn't shown, because the unRAID card uses it to count app updates. Draw the table from `sections`, not from `docker`. A card that hasn't been polled yet has `"status": "loading"` and isn't counted in `summary`.
 
 ### Cards
 

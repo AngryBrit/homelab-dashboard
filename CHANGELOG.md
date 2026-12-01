@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- Undid the v1.4.1 changes to the *Needs attention* counter and button. They count the same things as in v1.4.0 again: the counter counts services needing attention, and the button counts problems, listing each one separately.
+
 ## [1.4.1] - 2026-11-30
 
 ### Fixed
