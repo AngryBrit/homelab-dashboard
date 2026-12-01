@@ -1,6 +1,6 @@
 {
   "name": "homelab-dashboard",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "A single-page homelab dashboard for unRAID, UniFi and self-hosted apps.",
   "type": "module",
   "private": true,

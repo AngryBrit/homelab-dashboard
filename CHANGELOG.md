@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
 ### Added
 
 - The dashboard tells you when there's a new release. Under the date, a yellow pill such as *v1.5.0 available* links to its release notes. It asks GitHub's API for the latest release every 6 hours and sends nothing about your setup. To turn it off, use **Settings → General → More options**, or set `UPDATE_CHECK_DISABLED=true`.
@@ -121,7 +123,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.3.2...v1.4.0
