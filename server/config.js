@@ -75,6 +75,7 @@ export function buildConfig(lookup = defaultLookup) {
     // 2, 3 or 4 service cards per row, or null for as many as fit.
     cardsPerRow: [2, 3, 4].includes(int('CARDS_PER_ROW', 0)) ? int('CARDS_PER_ROW', 0) : null,
     demo: bool('DEMO') || process.argv.includes('--demo'),
+    updateCheckDisabled: bool('UPDATE_CHECK_DISABLED'),
     timezone: env('TZ'),
 
     // Sections and the cards in them (see layout.js). Hidden sections aren't polled.

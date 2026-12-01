@@ -385,8 +385,11 @@ function renderHeader(s) {
   $('#demo-flag').hidden = !s.demo;
   const ver = $('#version');
   ver.hidden = !s.version;
-  ver.textContent = s.version ? `v${s.version}` : '';
   ver.title = s.revision ? `Built from commit ${s.revision}` : '';
+  // A newer release on GitHub turns into a yellow pill linking to its notes.
+  ver.innerHTML = !s.version ? '' : `v${esc(s.version)}${s.update
+    ? ` <a class="tag version-update" href="${esc(s.update.url)}" target="_blank" rel="noopener" title="See what’s new in v${esc(s.update.version)}">v${esc(s.update.version)} available</a>`
+    : ''}`;
   $('#n-online').textContent = s.summary.online;
   $('#n-warning').textContent = s.summary.warning;
   $('#n-offline').textContent = s.summary.offline;

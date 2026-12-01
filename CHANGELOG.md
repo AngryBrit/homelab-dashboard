@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- The dashboard tells you when there's a new release. Under the date, a yellow pill such as *v1.5.0 available* links to its release notes. It asks GitHub's API for the latest release every 6 hours and sends nothing about your setup. To turn it off, use **Settings → General → More options**, or set `UPDATE_CHECK_DISABLED=true`.
+
 ## [1.4.2] - 2026-12-01
 
 ### Changed

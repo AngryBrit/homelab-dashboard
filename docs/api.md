@@ -23,6 +23,7 @@ Everything the page shows, in one response. It needs basic auth when `DASHBOARD_
   "revision": "abc1234",           // only in images built by CI
   "demo": false,
   "refreshSeconds": 30,
+  "update": null,                  // { "version": "1.5.0", "url": "…" } when a newer release is out
   "cardsPerRow": null,             // CARDS_PER_ROW: 2, 3 or 4, or null for as many as fit
   "generatedAt": "2026-11-30T10:15:00.000Z",
   "updatedAt": "2026-11-30T10:14:52.000Z",  // newest result from any service, or null

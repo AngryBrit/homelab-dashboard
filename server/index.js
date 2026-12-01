@@ -8,6 +8,7 @@ import { start, snapshot, getSources } from './poller.js';
 import { demoSnapshot } from './demo.js';
 import { handleSettings } from './settings-api.js';
 import { version, revision } from './version.js';
+import { startUpdateCheck, updateInfo } from './update-check.js';
 
 const BUILD = { version, ...(revision && { revision }) };
 
@@ -54,7 +55,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Dashboard"' });
     return res.end();
   }
-  if (url.pathname === '/api/state') return send(res, 200, { ...(config.demo ? demoSnapshot(config) : snapshot()), ...BUILD });
+  if (url.pathname === '/api/state') return send(res, 200, { ...(config.demo ? demoSnapshot(config) : snapshot()), ...BUILD, update: updateInfo() });
   if (await handleSettings(req, res, url)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
 
@@ -78,6 +79,7 @@ server.listen(config.port, () => {
   const build = `v${version}${revision ? ` (${revision})` : ''}`;
   console.log(`Dashboard ${build} listening on http://0.0.0.0:${config.port}${config.demo ? ' (demo data)' : ''}`);
   start();
+  startUpdateCheck();
   if (!config.demo && getSources().length <= 1) {
     console.log('Only unRAID is enabled. Add your services on the settings page (/settings) or with environment variables.');
   }

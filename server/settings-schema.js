@@ -27,6 +27,7 @@ export const GROUPS = [
       { key: 'REFRESH_SECONDS', label: 'Check services every', type: 'number', unit: 'seconds', min: 10, max: 3600, placeholder: '30', help: 'Spotify, Steam and Maintainerr use their own intervals.' },
       { key: 'CARDS_PER_ROW', label: 'Cards per row', type: 'select', options: [['auto', 'As many as fit'], ['2', '2'], ['3', '3'], ['4', '4']], help: 'Cards widen to fill the row, including a last row with fewer cards. Narrow screens show fewer per row.' },
       { key: 'DEMO', label: 'Demo mode', type: 'bool', help: 'Show sample data instead of your services.' },
+      { key: 'UPDATE_CHECK_DISABLED', label: 'Don’t check for dashboard updates', type: 'bool', help: 'The dashboard asks GitHub for its latest release every 6 hours and shows a yellow pill under the date when there’s a newer one. Nothing about your setup is sent.', advanced: true },
     ],
   },
   {

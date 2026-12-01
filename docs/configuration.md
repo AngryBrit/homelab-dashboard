@@ -41,6 +41,7 @@ Changes to environment variables take effect when the container restarts. Change
 | `REFRESH_SECONDS` | `30` | How often each service is polled, in seconds. The minimum is 10. Spotify (2 minutes), Steam (1 minute) and Maintainerr (2 minutes) use their own fixed intervals. The page asks the server for new data every 15 seconds, whatever this is set to. |
 | `TZ` | container default (UTC) | The server's time zone. It affects date labels worked out on the server, such as Sonarr's *today* and *tomorrow*. The clock in the header uses the browser's time zone. |
 | `CARDS_PER_ROW` | blank (as many as fit) | `2`, `3` or `4` service cards per row. Cards widen to fill their row, including a last row with fewer cards, and narrow screens show fewer per row. The unRAID and UniFi cards and the running apps table still take a whole row. |
+| `UPDATE_CHECK_DISABLED` | `false` | `true` stops the dashboard checking for new releases. Otherwise it asks GitHub's API for the latest release every 6 hours, and when there's a newer one, a yellow pill under the date links to its release notes. Nothing about your setup is sent. On the settings page it's under **General → More options**. |
 | `DEMO` | `false` | Show sample data instead of polling anything. Running with `--demo` does the same. |
 | `DASHBOARD_USERNAME` | blank | Username for HTTP basic auth. |
 | `DASHBOARD_PASSWORD` | blank | Setting a password turns basic auth on for the whole dashboard, including the settings page. The username can be blank. `/api/health` is never protected. |

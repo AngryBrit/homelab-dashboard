@@ -116,3 +116,5 @@ If a service is missing from the *Polling* line, one of its required settings is
 **The page shows *Demo data*.** Demo mode is on in Settings, `DEMO` is set to true, or the server was started with `--demo`.
 
 **Which version is running?** It's under the date in the page header. You can also open `/api/health`.
+
+**No pill appears when there's a new release.** The dashboard checks every 6 hours, so it can take that long, or a container restart, to notice. Look in the logs for a line starting `[update check]`. *unable to get local issuer certificate* means something on your network, such as a web filter or proxy, intercepts HTTPS. The check is also off when `UPDATE_CHECK_DISABLED` is true.
