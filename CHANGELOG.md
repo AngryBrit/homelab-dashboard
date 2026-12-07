@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-07
+
 ### Changed
 
 - Streams on the Plex, Jellyfin and Tautulli cards are easier to read. Each one shows the movie title or series name, then *Movie* or the season, episode and episode name, such as *S02E02 · The Devil You Woe*. The play state and who's watching are on the right. Under the progress bar are how much has been watched and how long is left, such as *89% watched* and *7 min left*.
@@ -141,7 +143,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...v1.5.0
