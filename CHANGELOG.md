@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-07
+
 ### Changed
 
 - With Plex and Tautulli both set up, there's now one Plex card instead of two that both listed the same streams. It shows streams, transcodes, bandwidth and plays today from Tautulli, then movies and TV shows, and lists each stream once. If the dashboard can't reach Tautulli, the Plex card still shows, with a note saying why. To have two separate cards again, turn off **Show on the Plex card** in Tautulli's settings, or set `TAUTULLI_MERGE=false`.
@@ -134,7 +136,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...v1.4.2
