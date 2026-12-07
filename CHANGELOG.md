@@ -6,6 +6,11 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- Streams on the Plex, Jellyfin and Tautulli cards are easier to read. Each one shows the movie title or series name, then *Movie* or the season, episode and episode name, such as *S02E02 · The Devil You Woe*. The play state and who's watching are on the right. Under the progress bar are how much has been watched and how long is left, such as *89% watched* and *7 min left*.
+- In `/api/state`, those cards' `itemsStyle` is now `streams`, and their items have separate `title`, `subtitle`, `user` and `left` fields instead of one combined `title`.
+
 ## [1.7.0] - 2026-12-07
 
 ### Changed

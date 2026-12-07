@@ -108,6 +108,23 @@ function statsHtml(stats) {
 function itemsHtml(c) {
   if (!c.items?.length) return '';
   const title = c.itemsTitle ? `<p class="items-title">${esc(c.itemsTitle)}</p>` : '';
+  if (c.itemsStyle === 'streams') {
+    // Plex, Jellyfin and Tautulli: title, then "Movie" or "S02E02 · Name", the bar,
+    // then % watched and time left. A poster sits beside each one when there's art.
+    const withArt = c.items.some((i) => i.art);
+    return `${title}<div class="streams">${c.items
+      .map((i) => {
+        const v = Math.max(0, Math.min(100, i.percent || 0));
+        const poster = !withArt ? '' : i.art ? `<img class="poster" src="${esc(i.art)}" alt="" loading="lazy">` : '<span class="poster"></span>';
+        return `<div class="stream ${withArt ? 'with-poster' : ''}">${poster}<div class="stream-body">
+            <div class="stream-row"><b title="${esc(i.title)}">${esc(i.title)}</b><em>${esc(i.meta)}</em></div>
+            <div class="stream-row stream-sub"><span title="${esc(i.subtitle)}">${esc(i.subtitle)}</span><span>${esc(i.user)}</span></div>
+            <div class="bar"><i style="width:${v}%"></i></div>
+            <div class="stream-row stream-foot"><span>${Math.round(v)}% watched</span><span>${esc(i.left)}</span></div>
+          </div></div>`;
+      })
+      .join('')}</div>`;
+  }
   if (c.itemsStyle === 'bars') {
     // Streams with artwork get a small poster beside the bar.
     const withArt = c.items.some((i) => i.art);

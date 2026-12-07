@@ -79,7 +79,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Plex
 
-**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, or paused. Beside each bar is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
+**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) shows the movie title or series name, then *Movie* or the season, episode and episode name (such as *S02E02 · The Devil You Woe*), with whether it's a direct play, direct stream or transcode, or paused, and who's watching. Under its progress bar are how much has been watched and how long is left, such as *89% watched* and *7 min left*. Beside each one is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
 
 **Never asks for attention**, unless Tautulli's figures are on it (see below). It's either online or offline.
 
@@ -91,7 +91,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 With Plex set up too, these figures appear on the Plex card instead, unless you turn that off. See [Plex](#plex).
 
-**Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, with its poster, as on the Plex card. Tautulli gets the poster from Plex for the dashboard. The subtitle shows Tautulli's version.
+**Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) is shown as on the Plex card, with its poster, how much has been watched and how long is left. Tautulli gets the poster from Plex for the dashboard. The subtitle shows Tautulli's version.
 
 **Needs attention when** Tautulli has lost its connection to your Plex server.
 

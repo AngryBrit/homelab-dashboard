@@ -43,12 +43,40 @@ async function plexLibraryCounts(cfg) {
   return counts;
 }
 
-/** One progress bar per stream, the same on every media card. */
-function streamItem({ title, user, paused, decision, position, length, art }) {
+/**
+ * What a stream is, as two lines: the movie or series name, then "Movie", the
+ * season and episode ("S02E02 · Name"), or a song's artist.
+ */
+function streamText({ type, name, show, season, episode, artist }) {
+  if (type === 'episode') {
+    const pad = (n) => String(n).padStart(2, '0');
+    const code = season != null && episode != null ? `S${pad(season)}E${pad(episode)}` : '';
+    return { title: show || name, subtitle: show ? [code, name].filter(Boolean).join(' · ') : code };
+  }
+  if (type === 'movie') return { title: name, subtitle: 'Movie' };
+  if (type === 'track') return { title: name, subtitle: artist || '' };
+  return { title: name, subtitle: '' };
+}
+
+/** "7 min left", "1 h 12 min left", or '' when the length isn't known. `unit` is how many of them make a second. */
+function timeLeft(position, length, unit) {
+  const left = (Number(length) - Number(position || 0)) / unit;
+  if (!Number(length) || !(left >= 0)) return '';
+  const min = Math.ceil(left / 60);
+  if (min < 60) return `${Math.max(1, min)} min left`;
+  return `${Math.floor(min / 60)} h ${min % 60} min left`;
+}
+
+/** One row per stream, the same on every media card: names, a progress bar, % watched and time left. */
+function streamItem({ text, user, paused, decision, position, length, unit, percent, art }) {
+  const watched = percent ?? (Number(length) ? (Number(position || 0) / Number(length)) * 100 : 0);
   return {
-    title: [title, user].filter(Boolean).join(' · '),
+    title: text.title || 'Unknown',
+    subtitle: text.subtitle,
+    user: user || '',
     meta: paused ? 'Paused' : decision || 'Playing',
-    percent: length ? (Number(position || 0) / Number(length)) * 100 : 0,
+    percent: Math.max(0, Math.min(100, watched)),
+    left: timeLeft(position, length, unit),
     art,
   };
 }
@@ -64,14 +92,14 @@ function plexDecision(m) {
 }
 
 function plexStream(m) {
-  const title = (m.type === 'episode' || m.type === 'track') && m.grandparentTitle ? `${m.grandparentTitle} · ${m.title}` : m.title;
   return streamItem({
-    title,
+    text: streamText({ type: m.type, name: m.title, show: m.grandparentTitle, season: m.parentIndex, episode: m.index, artist: m.grandparentTitle }),
     user: m.User?.title,
     paused: m.Player?.state === 'paused',
     decision: plexDecision(m),
     position: m.viewOffset,
     length: m.duration,
+    unit: 1000, // milliseconds
     art: artUrl('plex', plexPoster(m.type, m.thumb, m.parentThumb, m.grandparentThumb)),
   });
 }
@@ -91,7 +119,7 @@ export async function collectPlex(cfg) {
       { value: num(lib.shows), label: 'TV shows' },
       lib.hasMusic ? { value: num(lib.albums), label: 'Albums' } : { value: num(lib.episodes), label: 'Episodes' },
     ],
-    itemsStyle: 'bars',
+    itemsStyle: 'streams',
     items: playing.slice(0, 4).map(plexStream),
     note: playing.length ? undefined : { text: 'Nothing playing', level: 'idle' },
   });
@@ -118,13 +146,15 @@ export async function collectJellyfin(cfg) {
     const [artId, artTag] = i.SeriesId && i.SeriesPrimaryImageTag ? [i.SeriesId, i.SeriesPrimaryImageTag]
       : i.AlbumId && i.AlbumPrimaryImageTag ? [i.AlbumId, i.AlbumPrimaryImageTag]
         : i.ImageTags?.Primary ? [i.Id, i.ImageTags.Primary] : [];
+    const JF_TYPE = { Movie: 'movie', Episode: 'episode', Audio: 'track' };
     return streamItem({
-      title: i.SeriesName ? `${i.SeriesName} · ${i.Name}` : i.Name,
+      text: streamText({ type: JF_TYPE[i.Type] || (i.SeriesName ? 'episode' : ''), name: i.Name, show: i.SeriesName, season: i.ParentIndexNumber, episode: i.IndexNumber, artist: i.AlbumArtist || i.Artists?.[0] }),
       user: s.UserName,
       paused: Boolean(s.PlayState?.IsPaused),
       decision: JF_DECISION[s.PlayState?.PlayMethod],
       position: s.PlayState?.PositionTicks,
       length: i.RunTimeTicks,
+      unit: 10_000_000, // ticks
       art: artUrl('jellyfin', artId, artTag),
     });
   });
@@ -140,7 +170,7 @@ export async function collectJellyfin(cfg) {
       { value: num(counts?.SeriesCount), label: 'Series' },
       { value: num(counts?.EpisodeCount), label: 'Episodes' },
     ],
-    itemsStyle: 'bars',
+    itemsStyle: 'streams',
     items,
     note: playing.length ? undefined : { text: 'Nothing playing', level: 'idle' },
   });
@@ -169,10 +199,6 @@ async function tautulliGet(cfg, cmd, extra = {}) {
 
 const DECISION = { transcode: 'Transcode', copy: 'Direct stream', 'direct play': 'Direct play' };
 
-function tautulliTitle(s) {
-  if ((s.media_type === 'episode' || s.media_type === 'track') && s.grandparent_title) return `${s.grandparent_title} · ${s.title}`;
-  return s.title || s.full_title || 'Unknown';
-}
 
 /** Today's date where the dashboard runs, as YYYY-MM-DD. */
 function today() {
@@ -211,11 +237,16 @@ export async function collectTautulli(cfg) {
       { value: mbps.toFixed(1), unit: 'Mbps', label: 'Bandwidth' },
       { value: num(history?.recordsFiltered), label: 'Plays today' },
     ],
-    itemsStyle: 'bars',
-    items: sessions.slice(0, 4).map((s) => ({
-      title: [tautulliTitle(s), s.friendly_name || s.user].filter(Boolean).join(' · '),
-      meta: s.state === 'paused' ? 'Paused' : DECISION[s.transcode_decision] || 'Playing',
-      percent: Number(s.progress_percent) || 0,
+    itemsStyle: 'streams',
+    items: sessions.slice(0, 4).map((s) => streamItem({
+      text: streamText({ type: s.media_type, name: s.title || s.full_title, show: s.grandparent_title, season: s.parent_media_index, episode: s.media_index, artist: s.grandparent_title }),
+      user: s.friendly_name || s.user,
+      paused: s.state === 'paused',
+      decision: DECISION[s.transcode_decision],
+      position: s.view_offset,
+      length: s.duration,
+      unit: 1000, // milliseconds
+      percent: s.progress_percent != null && s.progress_percent !== '' ? Number(s.progress_percent) : undefined,
       art: artUrl('tautulli', plexPoster(s.media_type, s.thumb, s.parent_thumb, s.grandparent_thumb)),
     })),
     note,

@@ -65,7 +65,7 @@ Most cards share one shape. Every field except `id` and `name` is optional.
 | `stats` | `[{ value, unit, label }]` | The row of figures. `value` is already formatted as text. |
 | `note` | `{ text, level }` | A line under the figures. `level` is `ok`, `warn`, `error` or `idle`. |
 | `progress` | `{ label, percent }` | A progress bar. |
-| `items`, `itemsTitle`, `itemsStyle` | list, string, `tracks` or `bars` | A short list, such as recent tracks or games. Each item has `title` and optionally `subtitle`, `meta`, `image`, `percent` and `art` (a poster link for a stream, such as `api/art?s=plex&k=…`, relative to the page). |
+| `items`, `itemsTitle`, `itemsStyle` | list, string, `tracks`, `bars` or `streams` | A short list, such as recent tracks or games. Each item has `title` and optionally `subtitle`, `meta`, `image` and `percent`. `streams` items (Plex, Jellyfin and Tautulli) also have `user`, `left` (such as `7 min left`, or empty when the length isn't known) and `art` (a poster link, such as `api/art?s=plex&k=…`, relative to the page). For a stream, `title` is the movie or series name, `subtitle` is `Movie`, the episode (such as `S02E02 · Name`) or a song's artist, and `meta` is the play state. |
 | `avatar`, `presence` | string | Steam's profile picture and `playing`, `online` or `offline`. |
 | `issues` | `[string]` | Problems that feed the *Needs attention* panel. |
 | `error` | string | Why the service is offline. |

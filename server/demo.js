@@ -78,9 +78,9 @@ export function demoSnapshot(config) {
   const media = [
     card({ id: 'plex', name: 'Plex', subtitle: 'Media server', icon: 'plex',
       stats: [{ value: '2', label: 'Streams' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
-      itemsStyle: 'bars', items: [
-        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) },
-        { title: 'Arrival · sam', meta: 'Transcode', percent: 71, art: poster('Arrival', 0.45) },
+      itemsStyle: 'streams', items: [
+        { title: 'Severance', subtitle: 'S02E10 · Cold Harbor', user: 'alex', meta: 'Direct play', percent: 38, left: '47 min left', art: poster('Severance', 1) },
+        { title: 'Arrival', subtitle: 'Movie', user: 'sam', meta: 'Transcode', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
       ] }),
     card({ id: 'deluge', name: 'Deluge', subtitle: 'Torrents', icon: 'deluge',
       stats: [{ value: jitter(5.2, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '810', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '1', label: 'Seeding' }],
@@ -126,7 +126,7 @@ export function demoSnapshot(config) {
       note: { text: 'Next removal: Unwatched movies · in 3 days', level: 'ok' } }),
     card({ id: 'jellyfin', name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin',
       stats: [{ value: '1', label: 'Stream' }, { value: '640', label: 'Movies' }, { value: '98', label: 'Series' }, { value: '4,211', label: 'Episodes' }],
-      itemsStyle: 'bars', items: [{ title: 'Dune: Part Two · alex', meta: 'Transcode', percent: 55, art: poster('Dune', 0.7) }] }),
+      itemsStyle: 'streams', items: [{ title: 'Dune: Part Two', subtitle: 'Movie', user: 'alex', meta: 'Transcode', percent: 55, left: '1 h 15 min left', art: poster('Dune', 0.7) }] }),
     card({ id: 'qbittorrent', name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent',
       stats: [{ value: jitter(3.4, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '420', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '2', label: 'Seeding' }],
       progress: { label: 'ubuntu-26.04-desktop-amd64.iso', percent: 42 } }),
@@ -139,10 +139,10 @@ export function demoSnapshot(config) {
       issues: ['NZBGet: 1 download failed in the last 24 hours, most recently Another.Movie.2024.2160p'] }),
     card({ id: 'tautulli', name: 'Tautulli', subtitle: 'Plex stats · v2.16.0', icon: 'tautulli',
       stats: [{ value: '2', label: 'Streams' }, { value: '1', label: 'Transcoding' }, { value: jitter(14, 3).toFixed(1), unit: 'Mbps', label: 'Bandwidth' }, { value: '9', label: 'Plays today' }],
-      itemsStyle: 'bars',
+      itemsStyle: 'streams',
       items: [
-        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) },
-        { title: 'Arrival · sam', meta: 'Transcode', percent: 71, art: poster('Arrival', 0.45) },
+        { title: 'Severance', subtitle: 'S02E10 · Cold Harbor', user: 'alex', meta: 'Direct play', percent: 38, left: '47 min left', art: poster('Severance', 1) },
+        { title: 'Arrival', subtitle: 'Movie', user: 'sam', meta: 'Transcode', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
       ] }),
   ];
 
