@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-07
+
 ### Added
 
 - Posters on the Plex, Jellyfin and Tautulli cards, beside each stream's progress bar: the show's for an episode, the album's for a song, otherwise the movie's. They come through the dashboard, so your tokens and API keys stay on the server, and they're cached so the media server isn't asked again on every refresh. To turn them off, use **Show posters** under **Settings → General**, or set `SHOW_POSTERS=false`.
@@ -127,7 +129,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.4.0...v1.4.1
