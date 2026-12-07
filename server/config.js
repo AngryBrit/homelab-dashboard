@@ -110,7 +110,8 @@ export function buildConfig(lookup = defaultLookup) {
     },
 
     plex: svc('PLEX', ['URL', 'TOKEN']),
-    tautulli: svc('TAUTULLI', ['URL', 'API_KEY']),
+    // merge: show Tautulli's figures on the Plex card instead of a card of its own.
+    tautulli: svc('TAUTULLI', ['URL', 'API_KEY'], { merge: bool('TAUTULLI_MERGE', true) }),
     jellyfin: svc('JELLYFIN', ['URL', 'API_KEY']),
     // A list each, because you can run up to three (such as one for anime or 4K).
     sonarr: arrs('sonarr', 'SONARR', 'Sonarr'),

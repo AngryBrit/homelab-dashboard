@@ -134,6 +134,7 @@ HTTP checks link to the URL they check.
 |---|---|---|
 | `PLEX_URL`, `PLEX_TOKEN` | both | Plex server address and [token](https://support.plex.tv/articles/204059436). |
 | `TAUTULLI_URL`, `TAUTULLI_API_KEY` | both | Key from **Settings → Web Interface → API**. Tick *Enable API* first. |
+| `TAUTULLI_MERGE` | no | `true` (the default) puts Tautulli's figures on the Plex card when Plex is set up too, so streams are listed once. `false` gives Tautulli a card of its own. |
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | both | Key from **Dashboard → API keys**. |
 | `SONARR_URL`, `SONARR_API_KEY` | both | Key from **Settings → General**. |
 | `SONARR_NAME` | no | The card's name (default `Sonarr`). |

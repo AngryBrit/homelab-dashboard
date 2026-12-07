@@ -86,6 +86,7 @@ export const GROUPS = [
     fields: [
       url('TAUTULLI_URL', 'Address', '', { placeholder: 'http://192.168.1.10:8181', required: true }),
       secret('TAUTULLI_API_KEY', 'API key', 'Settings → Web Interface → API. Tick Enable API first.', { required: true }),
+      { key: 'TAUTULLI_MERGE', label: 'Show on the Plex card', type: 'bool', default: 'true', help: 'Adds Tautulli’s figures to the Plex card and lists streams once, instead of a separate Tautulli card. Needs Plex set up too.' },
       link('TAUTULLI_LINK'),
     ],
   },

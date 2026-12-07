@@ -1,5 +1,6 @@
 // Sample data with the same shape as the live snapshot. Run with DEMO=true.
 import { card } from './util.js';
+import { withTautulli } from './collectors/media.js';
 import { arrange, cardOf, cardsToPoll } from './layout.js';
 
 const GiB = 1024 ** 3;
@@ -76,8 +77,11 @@ export function demoSnapshot(config) {
 
   const media = [
     card({ id: 'plex', name: 'Plex', subtitle: 'Media server', icon: 'plex',
-      stats: [{ value: '1', label: 'Stream' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
-      itemsStyle: 'bars', items: [{ title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) }] }),
+      stats: [{ value: '2', label: 'Streams' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
+      itemsStyle: 'bars', items: [
+        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) },
+        { title: 'Arrival · sam', meta: 'Transcode', percent: 71, art: poster('Arrival', 0.45) },
+      ] }),
     card({ id: 'deluge', name: 'Deluge', subtitle: 'Torrents', icon: 'deluge',
       stats: [{ value: jitter(5.2, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '810', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '1', label: 'Seeding' }],
       progress: { label: 'debian-13.2.0-amd64-DVD-1.iso', percent: 64 } }),
@@ -141,6 +145,14 @@ export function demoSnapshot(config) {
         { title: 'Arrival · sam', meta: 'Transcode', percent: 71, art: poster('Arrival', 0.45) },
       ] }),
   ];
+
+  // Tautulli's figures go on the Plex card unless TAUTULLI_MERGE is off, as on the live dashboard.
+  if (config.tautulli.merge) {
+    const i = media.findIndex((c) => c.id === 'plex');
+    const t = media.findIndex((c) => c.id === 'tautulli');
+    media[i] = withTautulli(media[i], media[t]);
+    media.splice(t, 1);
+  }
 
   const network = [
     card({ id: 'authentik', name: 'Authentik', subtitle: 'SSO · 2025.10.2', icon: 'authentik', status: 'warning',

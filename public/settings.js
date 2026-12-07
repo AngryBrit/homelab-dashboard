@@ -128,6 +128,11 @@ function groupState(g) {
   const on = groupOn(g);
   if (on === null) return null;
   if (!on) return 'unset';
+  // Tautulli's figures go on the Plex card when both are set up and its switch is on.
+  if (g.id === 'tautulli' && boolText(field('TAUTULLI_MERGE')) === 'true') {
+    const plex = ui.data.groups.find((x) => x.id === 'plex');
+    if (plex && groupOn(plex)) return groupState(plex) === 'hidden' ? 'hidden' : 'merged';
+  }
   const section = layoutNow().find((s) => s.cards.includes(g.id));
   return section && !section.show ? 'hidden' : 'on';
 }
@@ -137,8 +142,8 @@ function groupShown(g) {
   return !g.extraOf || ui.added.has(g.id) || g.fields.some((f) => f.locked || hasValue(f));
 }
 
-const STATE_TEXT = { on: 'On the dashboard', hidden: 'Section hidden', unset: 'Not set up' };
-const stateDot = (state) => `dot ${state === 'on' ? 'dot-online' : ''}`;
+const STATE_TEXT = { on: 'On the dashboard', merged: 'On the Plex card', hidden: 'Section hidden', unset: 'Not set up' };
+const stateDot = (state) => `dot ${state === 'on' || state === 'merged' ? 'dot-online' : ''}`;
 
 // ---------- Row editors (HTTP checks, storage paths) ----------
 

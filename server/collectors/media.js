@@ -1,6 +1,6 @@
 // Media servers: Plex and Jellyfin, plus Tautulli's view of Plex.
 import { getJson, request, join } from '../http.js';
-import { card, num } from '../util.js';
+import { card, num, worst } from '../util.js';
 import { artUrl } from '../art.js';
 
 const LIBRARY_TTL = 10 * 60 * 1000;
@@ -221,4 +221,38 @@ export async function collectTautulli(cfg) {
     note,
     issues: lostPlex ? ['Tautulli has lost its connection to Plex'] : [],
   });
+}
+
+// ---------- Plex with Tautulli ----------
+// With both set up, Tautulli's figures go on the Plex card, and the streams are
+// listed once (Plex's own list), instead of on two cards. TAUTULLI_MERGE=false
+// keeps them apart.
+
+/** The Plex card with Tautulli's transcoding, bandwidth and plays today added. `err` is Tautulli's failure, if any. */
+export function withTautulli(plex, taut, err) {
+  if (err) {
+    const text = /^Tautulli\b/.test(err.message) ? err.message : `Tautulli: ${err.message}`;
+    return { ...plex, status: worst(plex.status, 'warning'), note: { text, level: 'warn' }, issues: [...(plex.issues || []), text] };
+  }
+  const stat = (list, label) => list.find((s) => s.label === label);
+  const [streams, movies, shows] = plex.stats;
+  const extra = ['Transcoding', 'Bandwidth', 'Plays today'].map((l) => stat(taut.stats, l)).filter(Boolean)
+    // A shorter label, as the Plex card has three figures to a row.
+    .map((s) => (s.label === 'Transcoding' ? { ...s, label: 'Transcodes' } : s));
+  const tautWarns = taut.status !== 'online';
+  return {
+    ...plex,
+    stats: [streams, ...extra, movies, shows],
+    status: worst(plex.status, taut.status),
+    note: tautWarns ? taut.note : plex.note,
+    issues: [...(plex.issues || []), ...(taut.issues || [])],
+  };
+}
+
+export async function collectPlexWithTautulli(plexCfg, tautCfg) {
+  const [plex, taut] = await Promise.all([
+    collectPlex(plexCfg),
+    collectTautulli(tautCfg).then((card) => ({ card }), (err) => ({ err })),
+  ]);
+  return withTautulli(plex, taut.card, taut.err);
 }

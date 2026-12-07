@@ -7,7 +7,7 @@ import { arrange, cardOf, cardsToPoll } from './layout.js';
 import { collectUnraid } from './collectors/unraid.js';
 import { collectDocker } from './collectors/docker.js';
 import { collectUnifi, resetUnifi } from './collectors/unifi.js';
-import { collectPlex, collectJellyfin, collectTautulli, resetPlex } from './collectors/media.js';
+import { collectPlex, collectPlexWithTautulli, collectJellyfin, collectTautulli, resetPlex } from './collectors/media.js';
 import { collectSonarr, collectRadarr, collectProwlarr, collectSeerr } from './collectors/arr.js';
 import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from './collectors/torrents.js';
 import { collectSabnzbd, collectNzbget } from './collectors/usenet.js';
@@ -22,13 +22,18 @@ function buildSources(c) {
   const source = (id, enabled, run, meta, intervalSeconds = c.refreshSeconds) =>
     ({ id, enabled, run, meta: { id, ...meta }, interval: intervalSeconds * 1000 });
 
+  // With Plex and Tautulli both set up, Tautulli's figures go on the Plex card
+  // (unless TAUTULLI_MERGE is off). Its own source is kept, marked as merged, so
+  // Test connection still works, but start() doesn't poll or show it.
+  const merged = c.plex.enabled && c.tautulli.enabled && c.tautulli.merge;
+
   return [
     source('unraid', c.unraid.enabled, () => collectUnraid(c.unraid), { name: c.unraid.name, subtitle: 'Storage', icon: 'unraid', url: c.unraid.link, kind: 'system' }),
     source('unifi', c.unifi.enabled, () => collectUnifi(c.unifi), { name: 'UniFi', subtitle: 'Network', icon: 'unifi', url: c.unifi.link, kind: 'unifi' }),
     source('docker', c.docker.enabled, () => collectDocker(c.docker), { name: 'Running apps', icon: 'docker', kind: 'docker' }),
 
-    source('plex', c.plex.enabled, () => collectPlex(c.plex), { name: 'Plex', subtitle: 'Media server', icon: 'plex', url: c.plex.link }),
-    source('tautulli', c.tautulli.enabled, () => collectTautulli(c.tautulli), { name: 'Tautulli', subtitle: 'Plex stats', icon: 'tautulli', url: c.tautulli.link }),
+    source('plex', c.plex.enabled, () => (merged ? collectPlexWithTautulli(c.plex, c.tautulli) : collectPlex(c.plex)), { name: 'Plex', subtitle: 'Media server', icon: 'plex', url: c.plex.link }),
+    { ...source('tautulli', c.tautulli.enabled, () => collectTautulli(c.tautulli), { name: 'Tautulli', subtitle: 'Plex stats', icon: 'tautulli', url: c.tautulli.link }), mergedInto: merged ? 'plex' : null },
     source('deluge', c.deluge.enabled, () => collectDeluge(c.deluge), { name: 'Deluge', subtitle: 'Torrents', icon: 'deluge', url: c.deluge.link }),
     ...c.sonarr.map((s) => source(s.id, s.enabled, () => collectSonarr(s), { name: s.name, subtitle: 'TV', icon: 'sonarr', url: s.link })),
     source('spotify', c.spotify.enabled, () => collectSpotify(c.spotify), { name: 'Spotify', subtitle: 'Listening stats', icon: 'spotify', url: c.spotify.link }, 120),
@@ -114,7 +119,7 @@ async function runOnce(src, gen) {
 export function start() {
   const gen = ++generation;
   const wanted = cardsToPoll(config.layout);
-  sources = buildSources(config).filter((s) => wanted.has(cardOf(s.id)));
+  sources = buildSources(config).filter((s) => wanted.has(cardOf(s.id)) && !s.mergedInto);
   for (const id of results.keys()) if (!sources.some((s) => s.id === id)) results.delete(id);
   if (config.demo) return;
 

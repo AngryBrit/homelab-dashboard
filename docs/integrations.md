@@ -81,11 +81,15 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 **Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, or paused. Beside each bar is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
 
-**Never asks for attention.** It's either online or offline.
+**Never asks for attention**, unless Tautulli's figures are on it (see below). It's either online or offline.
+
+**With Tautulli.** When Tautulli is set up too, its figures go on the Plex card instead of a card of their own, so each stream is listed once. The card then shows streams, transcodes, bandwidth and plays today from Tautulli, then movies and TV shows. It asks for attention when Tautulli has lost its connection to Plex, or when the dashboard can't reach Tautulli. To have two separate cards again, turn off **Show on the Plex card** in Tautulli's settings, or set `TAUTULLI_MERGE=false`.
 
 **Calls** `/status/sessions`, `/library/sections`, and `/library/sections/<key>/all` with a page size of 0 to count items. The token goes in the `X-Plex-Token` header.
 
 ### Tautulli
+
+With Plex set up too, these figures appear on the Plex card instead, unless you turn that off. See [Plex](#plex).
 
 **Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, with its poster, as on the Plex card. Tautulli gets the poster from Plex for the dashboard. The subtitle shows Tautulli's version.
 

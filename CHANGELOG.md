@@ -6,6 +6,11 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- With Plex and Tautulli both set up, there's now one Plex card instead of two that both listed the same streams. It shows streams, transcodes, bandwidth and plays today from Tautulli, then movies and TV shows, and lists each stream once. If the dashboard can't reach Tautulli, the Plex card still shows, with a note saying why. To have two separate cards again, turn off **Show on the Plex card** in Tautulli's settings, or set `TAUTULLI_MERGE=false`.
+- On narrow cards, a figure's unit (such as *Mbps*) now drops below the number instead of spilling out of its box, and a label that's cut short shows in full when you hover over it.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

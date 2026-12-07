@@ -100,7 +100,8 @@ function statsHtml(stats) {
   if (!stats?.length) return '';
   const cols = stats.length === 2 || stats.length === 4 ? 2 : 3;
   return `<div class="stats cols-${cols}">${stats
-    .map((s) => `<div class="stat"><b>${esc(s.value)}</b>${s.unit ? `<small>${esc(s.unit)}</small>` : ''}<span>${esc(s.label)}</span></div>`)
+    // <wbr> lets the unit drop below the value on a narrow card instead of spilling out.
+    .map((s) => `<div class="stat"><b>${esc(s.value)}</b>${s.unit ? `<wbr><small>${esc(s.unit)}</small>` : ''}<span title="${esc(s.label)}">${esc(s.label)}</span></div>`)
     .join('')}</div>`;
 }
 
