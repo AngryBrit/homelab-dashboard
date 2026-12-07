@@ -6,6 +6,10 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Added
+
+- Posters on the Plex, Jellyfin and Tautulli cards, beside each stream's progress bar: the show's for an episode, the album's for a song, otherwise the movie's. They come through the dashboard, so your tokens and API keys stay on the server, and they're cached so the media server isn't asked again on every refresh. To turn them off, use **Show posters** under **Settings → General**, or set `SHOW_POSTERS=false`.
+
 ## [1.5.0] - 2026-12-01
 
 ### Added

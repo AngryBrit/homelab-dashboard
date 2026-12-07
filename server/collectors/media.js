@@ -1,6 +1,7 @@
 // Media servers: Plex and Jellyfin, plus Tautulli's view of Plex.
 import { getJson, request, join } from '../http.js';
 import { card, num } from '../util.js';
+import { artUrl } from '../art.js';
 
 const LIBRARY_TTL = 10 * 60 * 1000;
 
@@ -43,13 +44,18 @@ async function plexLibraryCounts(cfg) {
 }
 
 /** One progress bar per stream, the same on every media card. */
-function streamItem({ title, user, paused, decision, position, length }) {
+function streamItem({ title, user, paused, decision, position, length, art }) {
   return {
     title: [title, user].filter(Boolean).join(' · '),
     meta: paused ? 'Paused' : decision || 'Playing',
     percent: length ? (Number(position || 0) / Number(length)) * 100 : 0,
+    art,
   };
 }
+
+/** Plex and Tautulli: the show's poster for an episode, the album's for a track, otherwise the item's own. */
+const plexPoster = (type, thumb, parentThumb, grandparentThumb) =>
+  type === 'episode' ? grandparentThumb || thumb : type === 'track' ? parentThumb || grandparentThumb || thumb : thumb;
 
 function plexDecision(m) {
   const t = m.TranscodeSession;
@@ -66,6 +72,7 @@ function plexStream(m) {
     decision: plexDecision(m),
     position: m.viewOffset,
     length: m.duration,
+    art: artUrl('plex', plexPoster(m.type, m.thumb, m.parentThumb, m.grandparentThumb)),
   });
 }
 
@@ -107,6 +114,10 @@ export async function collectJellyfin(cfg) {
   const JF_DECISION = { DirectPlay: 'Direct play', DirectStream: 'Direct stream', Transcode: 'Transcode' };
   const items = playing.slice(0, 4).map((s) => {
     const i = s.NowPlayingItem;
+    // The series poster for an episode, the album's for a song, otherwise the item's own.
+    const [artId, artTag] = i.SeriesId && i.SeriesPrimaryImageTag ? [i.SeriesId, i.SeriesPrimaryImageTag]
+      : i.AlbumId && i.AlbumPrimaryImageTag ? [i.AlbumId, i.AlbumPrimaryImageTag]
+        : i.ImageTags?.Primary ? [i.Id, i.ImageTags.Primary] : [];
     return streamItem({
       title: i.SeriesName ? `${i.SeriesName} · ${i.Name}` : i.Name,
       user: s.UserName,
@@ -114,6 +125,7 @@ export async function collectJellyfin(cfg) {
       decision: JF_DECISION[s.PlayState?.PlayMethod],
       position: s.PlayState?.PositionTicks,
       length: i.RunTimeTicks,
+      art: artUrl('jellyfin', artId, artTag),
     });
   });
   return card({
@@ -204,6 +216,7 @@ export async function collectTautulli(cfg) {
       title: [tautulliTitle(s), s.friendly_name || s.user].filter(Boolean).join(' · '),
       meta: s.state === 'paused' ? 'Paused' : DECISION[s.transcode_decision] || 'Playing',
       percent: Number(s.progress_percent) || 0,
+      art: artUrl('tautulli', plexPoster(s.media_type, s.thumb, s.parent_thumb, s.grandparent_thumb)),
     })),
     note,
     issues: lostPlex ? ['Tautulli has lost its connection to Plex'] : [],

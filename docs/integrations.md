@@ -79,7 +79,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Plex
 
-**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, or paused.
+**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, or paused. Beside each bar is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
 
 **Never asks for attention.** It's either online or offline.
 
@@ -87,7 +87,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Tautulli
 
-**Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode. The subtitle shows Tautulli's version.
+**Shows** how many streams are playing and how many of them are transcoding, the total streaming bandwidth, and how many plays Tautulli has recorded today. Each stream (up to four) gets a progress bar with the title, who's watching, and whether it's a direct play, direct stream or transcode, with its poster, as on the Plex card. Tautulli gets the poster from Plex for the dashboard. The subtitle shows Tautulli's version.
 
 **Needs attention when** Tautulli has lost its connection to your Plex server.
 
@@ -97,10 +97,14 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Jellyfin
 
-**Shows** the number of active streams (sessions active in the last 16 minutes that are playing something), and counts of movies, series and episodes. Each stream (up to four) gets a progress bar, the same as on the Plex card.
+**Shows** the number of active streams (sessions active in the last 16 minutes that are playing something), and counts of movies, series and episodes. Each stream (up to four) gets a progress bar and a poster, the same as on the Plex card.
 
 **Calls** `/Sessions?activeWithinSeconds=960` and `/Items/Counts`.
+
 
+### Posters
+
+The posters on the Plex, Jellyfin and Tautulli cards come through the dashboard, from `api/art`, not straight from your media server. That keeps your Plex token and API keys on the server, and works even when the browser can't reach the media server itself. The dashboard asks for a small copy (120 × 180 pixels) and keeps it for 6 hours, and the browser keeps it for a day. It only fetches artwork in each server's own format from services you've set up, so it can't be used to fetch anything else. If a poster can't be fetched, an empty frame shows in its place, and the dashboard tries again after 5 minutes. To turn posters off, use **Show posters** under **Settings → General**, or set `SHOW_POSTERS=false`.
 ### Sonarr
 
 **Shows** the number of series, monitored episodes wanted, and queued downloads. When all's well, the note shows the next episode due to air in the coming week.

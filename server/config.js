@@ -76,6 +76,7 @@ export function buildConfig(lookup = defaultLookup) {
     cardsPerRow: [2, 3, 4].includes(int('CARDS_PER_ROW', 0)) ? int('CARDS_PER_ROW', 0) : null,
     demo: bool('DEMO') || process.argv.includes('--demo'),
     updateCheckDisabled: bool('UPDATE_CHECK_DISABLED'),
+    showPosters: bool('SHOW_POSTERS', true),
     timezone: env('TZ'),
 
     // Sections and the cards in them (see layout.js). Hidden sections aren't polled.

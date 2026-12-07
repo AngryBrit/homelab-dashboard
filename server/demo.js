@@ -21,7 +21,20 @@ function series(hours) {
 
 const hist7 = series(168);
 
+/** A plain stand-in poster for demo streams: the title's first letter on a shaded panel. */
+function poster(title, shade) {
+  if (!demoConfig.showPosters) return undefined;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3" width="120" height="180">`
+    + `<defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#32A0B1" stop-opacity="${shade}"/><stop offset="1" stop-color="#1D252C"/></linearGradient></defs>`
+    + `<rect width="2" height="3" fill="url(#g)"/>`
+    + `<text x="1" y="1.85" font-family="Outfit, Arial, sans-serif" font-size="1.1" font-weight="600" fill="#fff" text-anchor="middle">${title[0]}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+let demoConfig = {};
+
 export function demoSnapshot(config) {
+  demoConfig = config;
   const unraid = {
     id: 'unraid',
     kind: 'system',
@@ -64,7 +77,7 @@ export function demoSnapshot(config) {
   const media = [
     card({ id: 'plex', name: 'Plex', subtitle: 'Media server', icon: 'plex',
       stats: [{ value: '1', label: 'Stream' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
-      itemsStyle: 'bars', items: [{ title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38 }] }),
+      itemsStyle: 'bars', items: [{ title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) }] }),
     card({ id: 'deluge', name: 'Deluge', subtitle: 'Torrents', icon: 'deluge',
       stats: [{ value: jitter(5.2, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '810', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '1', label: 'Seeding' }],
       progress: { label: 'debian-13.2.0-amd64-DVD-1.iso', percent: 64 } }),
@@ -109,7 +122,7 @@ export function demoSnapshot(config) {
       note: { text: 'Next removal: Unwatched movies · in 3 days', level: 'ok' } }),
     card({ id: 'jellyfin', name: 'Jellyfin', subtitle: 'Media server', icon: 'jellyfin',
       stats: [{ value: '1', label: 'Stream' }, { value: '640', label: 'Movies' }, { value: '98', label: 'Series' }, { value: '4,211', label: 'Episodes' }],
-      itemsStyle: 'bars', items: [{ title: 'Dune: Part Two · alex', meta: 'Transcode', percent: 55 }] }),
+      itemsStyle: 'bars', items: [{ title: 'Dune: Part Two · alex', meta: 'Transcode', percent: 55, art: poster('Dune', 0.7) }] }),
     card({ id: 'qbittorrent', name: 'qBittorrent', subtitle: 'Torrents', icon: 'qbittorrent',
       stats: [{ value: jitter(3.4, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '420', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '2', label: 'Seeding' }],
       progress: { label: 'ubuntu-26.04-desktop-amd64.iso', percent: 42 } }),
@@ -124,8 +137,8 @@ export function demoSnapshot(config) {
       stats: [{ value: '2', label: 'Streams' }, { value: '1', label: 'Transcoding' }, { value: jitter(14, 3).toFixed(1), unit: 'Mbps', label: 'Bandwidth' }, { value: '9', label: 'Plays today' }],
       itemsStyle: 'bars',
       items: [
-        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38 },
-        { title: 'Arrival · sam', meta: 'Transcode', percent: 71 },
+        { title: 'Severance · Cold Harbor · alex', meta: 'Direct play', percent: 38, art: poster('Severance', 1) },
+        { title: 'Arrival · sam', meta: 'Transcode', percent: 71, art: poster('Arrival', 0.45) },
       ] }),
   ];
 

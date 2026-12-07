@@ -65,7 +65,7 @@ Most cards share one shape. Every field except `id` and `name` is optional.
 | `stats` | `[{ value, unit, label }]` | The row of figures. `value` is already formatted as text. |
 | `note` | `{ text, level }` | A line under the figures. `level` is `ok`, `warn`, `error` or `idle`. |
 | `progress` | `{ label, percent }` | A progress bar. |
-| `items`, `itemsTitle`, `itemsStyle` | list, string, `tracks` or `bars` | A short list, such as recent tracks or games. Each item has `title` and optionally `subtitle`, `meta`, `image` and `percent`. |
+| `items`, `itemsTitle`, `itemsStyle` | list, string, `tracks` or `bars` | A short list, such as recent tracks or games. Each item has `title` and optionally `subtitle`, `meta`, `image`, `percent` and `art` (a poster link for a stream, such as `api/art?s=plex&k=…`, relative to the page). |
 | `avatar`, `presence` | string | Steam's profile picture and `playing`, `online` or `offline`. |
 | `issues` | `[string]` | Problems that feed the *Needs attention* panel. |
 | `error` | string | Why the service is offline. |
@@ -102,6 +102,10 @@ Adds `now` (`{ down, up }` in Mbps), `peak` (Mbps), `wan` (`{ up, uptimeSeconds,
   "issues": ["sonarr: update available"]
 }
 ```
+
+## `GET /api/art`
+
+Posters for the streams on the Plex, Jellyfin and Tautulli cards. Use the `art` link from a card item as it is. The answer is the image, or `404` if posters are turned off or the request isn't for artwork from a service that's set up, or `502` if the media server couldn't provide it. It's behind the same basic auth as the rest of the dashboard.
 
 ## Stability
 

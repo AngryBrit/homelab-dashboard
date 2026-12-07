@@ -9,6 +9,7 @@ import { demoSnapshot } from './demo.js';
 import { handleSettings } from './settings-api.js';
 import { version, revision } from './version.js';
 import { startUpdateCheck, updateInfo } from './update-check.js';
+import { serveArt } from './art.js';
 
 const BUILD = { version, ...(revision && { revision }) };
 
@@ -56,6 +57,7 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   if (url.pathname === '/api/state') return send(res, 200, { ...(config.demo ? demoSnapshot(config) : snapshot()), ...BUILD, update: updateInfo() });
+  if (url.pathname === '/api/art' && req.method === 'GET') return serveArt(url, res);
   if (await handleSettings(req, res, url)) return;
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
 

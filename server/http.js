@@ -22,6 +22,7 @@ export class HttpError extends Error {
  *  opts.socketPath (unix socket; url then only supplies the path)
  *  opts.timeout (ms)
  *  opts.raw (return text instead of parsed JSON)
+ *  opts.buffer (return the body as a Buffer, for images)
  * Resolves { status, headers, data, cookies } and rejects with HttpError on >= 400.
  */
 export function request(url, opts = {}) {
@@ -60,9 +61,10 @@ export function request(url, opts = {}) {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => {
-        const text = Buffer.concat(chunks).toString('utf8');
-        let data = text;
-        if (!opts.raw) {
+        const buf = Buffer.concat(chunks);
+        const text = opts.buffer ? '' : buf.toString('utf8');
+        let data = opts.buffer ? buf : text;
+        if (!opts.raw && !opts.buffer) {
           const type = res.headers['content-type'] || '';
           if (type.includes('json') || /^\s*[[{]/.test(text)) {
             try { data = JSON.parse(text); } catch { /* leave as text */ }

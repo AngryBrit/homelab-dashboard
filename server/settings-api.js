@@ -175,6 +175,7 @@ function payload() {
           pattern: f.pattern,
           patternMessage: f.patternMessage,
           pairLabels: f.pairLabels,
+          default: f.default,
           required: Boolean(f.required),
           advanced: Boolean(f.advanced),
           locked: env != null,

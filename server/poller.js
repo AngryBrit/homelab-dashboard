@@ -13,6 +13,7 @@ import { collectDeluge, collectQbittorrent, resetDeluge, resetQbittorrent } from
 import { collectSabnzbd, collectNzbget } from './collectors/usenet.js';
 import { collectBazarr, collectMaintainerr, resetBazarr } from './collectors/media-tools.js';
 import { collectSpotify, collectSteam } from './collectors/personal.js';
+import { clearArt } from './art.js';
 import { collectAuthentik, collectCloudflared, collectCheck, resetCloudflared, resetChecks } from './collectors/network.js';
 
 const COLLECTOR_TIMEOUT = 25_000;
@@ -54,7 +55,9 @@ function buildSources(c) {
 // cleared when their settings change, so nothing carries over to a new server.
 const RESETS = {
   unifi: resetUnifi,
-  plex: resetPlex,
+  plex: () => { resetPlex(); clearArt(); },
+  jellyfin: clearArt,
+  tautulli: clearArt,
   bazarr: resetBazarr,
   deluge: resetDeluge,
   qbittorrent: resetQbittorrent,

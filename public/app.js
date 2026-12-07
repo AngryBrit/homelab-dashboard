@@ -55,7 +55,11 @@ function iconHtml(icon, name, avatar) {
 document.addEventListener('error', (e) => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
-  if (img.dataset.fallback !== undefined) {
+  if (img.classList.contains('poster')) {
+    const span = document.createElement('span');
+    span.className = 'poster'; // an empty frame, so the bars stay lined up
+    img.replaceWith(span);
+  } else if (img.dataset.fallback !== undefined) {
     const span = document.createElement('span');
     span.className = 'mono';
     span.textContent = img.dataset.fallback;
@@ -104,8 +108,15 @@ function itemsHtml(c) {
   if (!c.items?.length) return '';
   const title = c.itemsTitle ? `<p class="items-title">${esc(c.itemsTitle)}</p>` : '';
   if (c.itemsStyle === 'bars') {
+    // Streams with artwork get a small poster beside the bar.
+    const withArt = c.items.some((i) => i.art);
     return `${title}<div class="bars-list">${c.items
-      .map((i) => progressHtml({ label: i.title, percent: i.percent, meta: i.meta }))
+      .map((i) => {
+        const bar = progressHtml({ label: i.title, percent: i.percent, meta: i.meta });
+        if (!withArt) return bar;
+        const poster = i.art ? `<img class="poster" src="${esc(i.art)}" alt="" loading="lazy">` : '<span class="poster"></span>';
+        return `<div class="with-poster">${poster}${bar}</div>`;
+      })
       .join('')}</div>`;
   }
   return `${title}<div class="tracks">${c.items
