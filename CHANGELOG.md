@@ -6,6 +6,8 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-07
+
 ### Changed
 
 - Paused streams on the Plex, Jellyfin and Tautulli cards are easy to spot: they have a pause icon, a grey progress bar and a dimmed poster, while playing ones have a play icon. Stream items in `/api/state` have a new `paused` field.
@@ -148,7 +150,8 @@ The first versioned release.
 - `npm run release` to bump the version, update this changelog and tag the release.
 - Full documentation in [docs/](docs/README.md).
 
-[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/AngryBrit/homelab-dashboard/compare/v1.5.0...v1.6.0
