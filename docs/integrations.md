@@ -79,7 +79,7 @@ With a username and password it signs in at `/api/auth/login` (or `/api/login` f
 
 ### Plex
 
-**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) shows the movie title or series name, then *Movie* or the season, episode and episode name (such as *S02E02 · The Devil You Woe*), with whether it's a direct play, direct stream or transcode, or paused, and who's watching. Under its progress bar are how much has been watched and how long is left, such as *89% watched* and *7 min left*. Beside each one is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
+**Shows** the number of active streams, and counts of movies, TV shows and either albums (if you have a music library) or episodes. Library counts refresh every 10 minutes. Each stream (up to four) shows the movie title or series name, then *Movie* or the season, episode and episode name (such as *S02E02 · The Devil You Woe*), with whether it's a direct play, direct stream or transcode, or paused, and who's watching. Under its progress bar are how much has been watched and how long is left, such as *89% watched* and *7 min left*. A play or pause icon shows whether it's playing; a paused stream also has a grey bar and a dimmed poster. Beside each one is the poster: the show's for an episode, the album's for a song, otherwise the movie's. See [Posters](#posters).
 
 **Never asks for attention**, unless Tautulli's figures are on it (see below). It's either online or offline.
 

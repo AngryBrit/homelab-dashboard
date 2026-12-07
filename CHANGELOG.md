@@ -6,6 +6,11 @@ Add new entries under **Unreleased** as you go. `npm run release` moves them und
 
 ## [Unreleased]
 
+### Changed
+
+- Paused streams on the Plex, Jellyfin and Tautulli cards are easy to spot: they have a pause icon, a grey progress bar and a dimmed poster, while playing ones have a play icon. Stream items in `/api/state` have a new `paused` field.
+- Posters beside streams are a touch bigger and line up with the text, from the top of the title to the *% watched* line. Before, they sat a little high.
+
 ## [1.8.0] - 2026-12-07
 
 ### Changed

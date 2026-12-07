@@ -105,6 +105,9 @@ function statsHtml(stats) {
     .join('')}</div>`;
 }
 
+const PLAY_ICON = '<svg class="state-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>';
+const PAUSE_ICON = '<svg class="state-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.8h2.6v8.4H2.5zM6.9 1.8h2.6v8.4H6.9z"/></svg>';
+
 function itemsHtml(c) {
   if (!c.items?.length) return '';
   const title = c.itemsTitle ? `<p class="items-title">${esc(c.itemsTitle)}</p>` : '';
@@ -116,8 +119,10 @@ function itemsHtml(c) {
       .map((i) => {
         const v = Math.max(0, Math.min(100, i.percent || 0));
         const poster = !withArt ? '' : i.art ? `<img class="poster" src="${esc(i.art)}" alt="" loading="lazy">` : '<span class="poster"></span>';
-        return `<div class="stream ${withArt ? 'with-poster' : ''}">${poster}<div class="stream-body">
-            <div class="stream-row"><b title="${esc(i.title)}">${esc(i.title)}</b><em>${esc(i.meta)}</em></div>
+        // A play or pause icon before the state; paused streams also get a grey bar.
+        const state = `<em class="stream-state">${i.paused ? PAUSE_ICON : PLAY_ICON}${esc(i.meta)}</em>`;
+        return `<div class="stream ${withArt ? 'with-poster' : ''} ${i.paused ? 'is-paused' : ''}">${poster}<div class="stream-body">
+            <div class="stream-row"><b title="${esc(i.title)}">${esc(i.title)}</b>${state}</div>
             <div class="stream-row stream-sub"><span title="${esc(i.subtitle)}">${esc(i.subtitle)}</span><span>${esc(i.user)}</span></div>
             <div class="bar"><i style="width:${v}%"></i></div>
             <div class="stream-row stream-foot"><span>${Math.round(v)}% watched</span><span>${esc(i.left)}</span></div>

@@ -80,7 +80,7 @@ export function demoSnapshot(config) {
       stats: [{ value: '2', label: 'Streams' }, { value: '812', label: 'Movies' }, { value: '143', label: 'TV shows' }, { value: '220', label: 'Albums' }],
       itemsStyle: 'streams', items: [
         { title: 'Severance', subtitle: 'S02E10 · Cold Harbor', user: 'alex', meta: 'Direct play', percent: 38, left: '47 min left', art: poster('Severance', 1) },
-        { title: 'Arrival', subtitle: 'Movie', user: 'sam', meta: 'Transcode', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
+        { title: 'Arrival', subtitle: 'Movie', user: 'sam', paused: true, meta: 'Paused', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
       ] }),
     card({ id: 'deluge', name: 'Deluge', subtitle: 'Torrents', icon: 'deluge',
       stats: [{ value: jitter(5.2, 1).toFixed(1), unit: 'MB/s', label: 'Download' }, { value: '810', unit: 'kB/s', label: 'Upload' }, { value: '1', label: 'Downloading' }, { value: '1', label: 'Seeding' }],
@@ -142,7 +142,7 @@ export function demoSnapshot(config) {
       itemsStyle: 'streams',
       items: [
         { title: 'Severance', subtitle: 'S02E10 · Cold Harbor', user: 'alex', meta: 'Direct play', percent: 38, left: '47 min left', art: poster('Severance', 1) },
-        { title: 'Arrival', subtitle: 'Movie', user: 'sam', meta: 'Transcode', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
+        { title: 'Arrival', subtitle: 'Movie', user: 'sam', paused: true, meta: 'Paused', percent: 71, left: '34 min left', art: poster('Arrival', 0.45) },
       ] }),
   ];
 

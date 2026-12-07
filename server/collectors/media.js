@@ -74,6 +74,7 @@ function streamItem({ text, user, paused, decision, position, length, unit, perc
     title: text.title || 'Unknown',
     subtitle: text.subtitle,
     user: user || '',
+    paused: Boolean(paused),
     meta: paused ? 'Paused' : decision || 'Playing',
     percent: Math.max(0, Math.min(100, watched)),
     left: timeLeft(position, length, unit),
